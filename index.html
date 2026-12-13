@@ -5,11 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#07131d">
-    <meta name="description" content="تقویم شمسی و فرهنگی مدرسه ولایت">
+    <meta name="description" content="تقویم شمسی و مناسبت‌های ملی مدرسه ولایت">
     <title>تقویم مدرسه ولایت</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header class="hero">
@@ -22,30 +21,25 @@
 
 <main>
 
-    <!-- ساعت و تاریخ -->
     <section class="card datetime">
         <p class="section-label">امروز در تقویم</p>
         <div id="clock">۰۰:۰۰:۰۰</div>
         <p id="date">در حال دریافت تاریخ...</p>
     </section>
 
-    <!-- شمارش معکوس -->
+    <!-- تقویم ملی امروز -->
     <section class="card">
         <div class="section-heading">
             <span class="section-icon">◷</span>
-            <h2>شمارش معکوس مناسبت بعدی</h2>
+            <h2>امروز در تقویم ملی ایران</h2>
         </div>
 
-        <h3 id="next-event-name" class="next-event-title">
-            در حال بارگذاری...
+        <h3 id="national-today" class="next-event-title">
+            در حال دریافت اطلاعات امروز...
         </h3>
 
-        <div class="countdown">
-            <div><span id="days">۰</span><small>روز</small></div>
-            <div><span id="hours">۰۰</span><small>ساعت</small></div>
-            <div><span id="minutes">۰۰</span><small>دقیقه</small></div>
-            <div><span id="seconds">۰۰</span><small>ثانیه</small></div>
-        </div>
+        <p id="national-date" class="school-message"></p>
+        <p id="national-status" class="national-status"></p>
     </section>
 
     <!-- تقویم شمسی -->
@@ -74,7 +68,7 @@
         <div id="calendar-days" class="calendar-days"></div>
 
         <div id="selected-date-info" class="selected-date-info">
-            برای مشاهده اطلاعات یک روز، روی آن کلیک کنید.
+            برای مشاهده عنوان روز و مناسبت، روی آن کلیک کنید.
         </div>
     </section>
 
@@ -122,7 +116,7 @@
         </p>
     </section>
 
-    <!-- ساخت کلیپ با موسیقی -->
+    <!-- ساخت کلیپ -->
     <section class="card video-section">
         <div class="section-heading">
             <span class="section-icon">▶</span>
