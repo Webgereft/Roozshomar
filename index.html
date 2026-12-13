@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#07131d">
-    <meta name="description" content="تقویم شمسی و مناسبت‌های ملی مدرسه ولایت">
+    <meta name="description" content="تقویم شمسی و مناسبت‌های مدرسه ولایت">
     <title>تقویم مدرسه ولایت</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="hero">
@@ -23,26 +24,21 @@
 
     <section class="card datetime">
         <p class="section-label">امروز در تقویم</p>
-        <div id="clock">۰۰:۰۰:۰۰</div>
-        <p id="date">در حال دریافت تاریخ...</p>
+        <div id="clock">در حال بارگذاری ساعت...</div>
+        <p id="date">در حال بارگذاری تاریخ...</p>
     </section>
 
-    <!-- تقویم ملی امروز -->
     <section class="card">
         <div class="section-heading">
             <span class="section-icon">◷</span>
             <h2>امروز در تقویم ملی ایران</h2>
         </div>
 
-        <h3 id="national-today" class="next-event-title">
-            در حال دریافت اطلاعات امروز...
-        </h3>
-
-        <p id="national-date" class="school-message"></p>
-        <p id="national-status" class="national-status"></p>
+        <h3 id="national-today">در حال دریافت اطلاعات امروز...</h3>
+        <p id="national-date"></p>
+        <p id="national-status"></p>
     </section>
 
-    <!-- تقویم شمسی -->
     <section class="card calendar-section">
         <div class="section-heading">
             <span class="section-icon">▦</span>
@@ -51,7 +47,7 @@
 
         <div class="calendar-header">
             <button id="prev-month" class="secondary-btn">ماه قبل</button>
-            <h3 id="calendar-title">تقویم</h3>
+            <h3 id="calendar-title">تقویم شمسی</h3>
             <button id="next-month" class="secondary-btn">ماه بعد</button>
         </div>
 
@@ -68,11 +64,10 @@
         <div id="calendar-days" class="calendar-days"></div>
 
         <div id="selected-date-info" class="selected-date-info">
-            برای مشاهده عنوان روز و مناسبت، روی آن کلیک کنید.
+            برای مشاهده مناسبت، روی یک روز کلیک کنید.
         </div>
     </section>
 
-    <!-- ذکر روزانه -->
     <section class="card daily-prayer">
         <div class="section-heading">
             <span class="section-icon">۞</span>
@@ -95,7 +90,6 @@
         </p>
     </section>
 
-    <!-- فضای آموزشی -->
     <section class="card school-card">
         <div class="section-heading">
             <span class="section-icon">✧</span>
@@ -116,7 +110,6 @@
         </p>
     </section>
 
-    <!-- ساخت کلیپ -->
     <section class="card video-section">
         <div class="section-heading">
             <span class="section-icon">▶</span>
@@ -125,13 +118,13 @@
 
         <p class="video-description">
             آهنگ خودت را از گوشی انتخاب کن تا کلیپ متحرک مدرسه ولایت
-            همراه آن ساخته شود.
+            همراه موسیقی دلخواهت ساخته شود.
         </p>
 
         <label for="music-file" class="music-upload">
             <span class="upload-icon">♫</span>
             <span>انتخاب آهنگ از گوشی</span>
-            <small>فایل صوتی دلخواه خودت را انتخاب کن</small>
+            <small>فایل صوتی دلخواه را انتخاب کن</small>
         </label>
 
         <input type="file" id="music-file" accept="audio/*" hidden>
