@@ -5,35 +5,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#07131d">
-    <title>تقویم و مناسبت‌های مدرسه ولایت</title>
-    <meta name="description" content="تقویم شمسی، ساعت زنده، مناسبت‌ها و ذکر روزانه مدرسه ولایت">
+    <meta name="description" content="تقویم شمسی و فرهنگی مدرسه ولایت">
+    <title>تقویم مدرسه ولایت</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="hero">
     <div class="hero-symbol">۞</div>
     <p class="eyebrow">سامانه فرهنگی و تقویمی</p>
     <h1>مدرسه ولایت</h1>
-    <p class="hero-subtitle">تقویم روزانه، مناسبت‌ها و یاد خدا</p>
+    <p class="hero-subtitle">تقویم روزانه، یاد خدا و آینده‌ای روشن</p>
     <div class="gold-line"></div>
 </header>
 
 <main>
 
+    <!-- ساعت و تاریخ -->
     <section class="card datetime">
         <p class="section-label">امروز در تقویم</p>
         <div id="clock">۰۰:۰۰:۰۰</div>
         <p id="date">در حال دریافت تاریخ...</p>
     </section>
 
+    <!-- شمارش معکوس -->
     <section class="card">
         <div class="section-heading">
             <span class="section-icon">◷</span>
             <h2>شمارش معکوس مناسبت بعدی</h2>
         </div>
 
-        <h3 id="next-event-name" class="next-event-title">در حال بارگذاری...</h3>
+        <h3 id="next-event-name" class="next-event-title">
+            در حال بارگذاری...
+        </h3>
 
         <div class="countdown">
             <div><span id="days">۰</span><small>روز</small></div>
@@ -43,6 +48,7 @@
         </div>
     </section>
 
+    <!-- تقویم شمسی -->
     <section class="card calendar-section">
         <div class="section-heading">
             <span class="section-icon">▦</span>
@@ -56,8 +62,13 @@
         </div>
 
         <div class="calendar-weekdays">
-            <div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div>
-            <div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div>
+            <div>شنبه</div>
+            <div>یکشنبه</div>
+            <div>دوشنبه</div>
+            <div>سه‌شنبه</div>
+            <div>چهارشنبه</div>
+            <div>پنجشنبه</div>
+            <div>جمعه</div>
         </div>
 
         <div id="calendar-days" class="calendar-days"></div>
@@ -67,16 +78,7 @@
         </div>
     </section>
 
-    <section class="card">
-        <div class="section-heading">
-            <span class="section-icon">✧</span>
-            <h2>مناسبت‌های تقویم</h2>
-        </div>
-        <div id="events" class="events-grid">
-            <p>در حال بارگذاری مناسبت‌ها...</p>
-        </div>
-    </section>
-
+    <!-- ذکر روزانه -->
     <section class="card daily-prayer">
         <div class="section-heading">
             <span class="section-icon">۞</span>
@@ -90,10 +92,16 @@
             <p id="prayer-meaning">به یاد خدا دل‌ها آرام می‌گیرند.</p>
         </div>
 
-        <p class="prayer-note">أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
-        <p class="prayer-translation">آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد.</p>
+        <p class="prayer-note">
+            أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
+        </p>
+
+        <p class="prayer-translation">
+            آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد.
+        </p>
     </section>
 
+    <!-- فضای آموزشی -->
     <section class="card school-card">
         <div class="section-heading">
             <span class="section-icon">✧</span>
@@ -114,18 +122,43 @@
         </p>
     </section>
 
+    <!-- ساخت کلیپ با موسیقی -->
     <section class="card video-section">
         <div class="section-heading">
             <span class="section-icon">▶</span>
-            <h2>ساخت کلیپ مناسبتی</h2>
+            <h2>ساخت کلیپ با موسیقی دلخواه</h2>
         </div>
 
         <p class="video-description">
-            یک کلیپ متحرک ۱۰ ثانیه‌ای با نام مدرسه، تاریخ روز و مناسبت بعدی بساز.
+            آهنگ خودت را از گوشی انتخاب کن تا کلیپ متحرک مدرسه ولایت
+            همراه آن ساخته شود.
         </p>
 
+        <label for="music-file" class="music-upload">
+            <span class="upload-icon">♫</span>
+            <span>انتخاب آهنگ از گوشی</span>
+            <small>فایل صوتی دلخواه خودت را انتخاب کن</small>
+        </label>
+
+        <input type="file" id="music-file" accept="audio/*" hidden>
+
+        <p id="music-name" class="music-name">
+            هنوز آهنگی انتخاب نشده است
+        </p>
+
+        <label for="video-duration" class="duration-label">
+            مدت کلیپ
+        </label>
+
+        <select id="video-duration" class="duration-select">
+            <option value="10">۱۰ ثانیه</option>
+            <option value="15">۱۵ ثانیه</option>
+            <option value="20">۲۰ ثانیه</option>
+            <option value="30">۳۰ ثانیه</option>
+        </select>
+
         <button id="generate-video" class="main-btn">
-            ✦ ساخت کلیپ متحرک
+            ✦ ساخت کلیپ با آهنگ من
         </button>
 
         <p id="video-status" class="video-status"></p>
@@ -143,5 +176,6 @@
 
 <script src="script.js"></script>
 <script src="calendar.js"></script>
+
 </body>
 </html>
