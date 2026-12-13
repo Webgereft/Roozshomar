@@ -12,127 +12,139 @@
   const preview = $("video-preview");
   const downloadButton = $("download-video");
 
-  if (!musicInput || !generateButton || !statusBox || !preview) {
-    console.error("ابزار ساخت کلیپ: عناصر HTML پیدا نشدند.");
-    return;
-  }
-
   let ffmpeg = null;
-  let isLoaded = false;
-  let isGenerating = false;
-  let outputURL = null;
+  let loaded = false;
+  let busy = false;
+  let videoURL = null;
 
-  function setStatus(message) {
+  function status(message) {
     statusBox.textContent = message;
   }
 
-  function getLocalURL(path) {
-    return new URL(path, document.baseURI).href;
-  }
+  async function loadEngine() {
+    if (loaded) return;
 
-  async function loadFFmpeg() {
-    if (isLoaded) return;
-
-    if (!window.FFmpegWASM?.FFmpeg) {
+    if (!window.FFmpegWASM || !window.FFmpegUtil) {
       throw new Error(
-        "کتابخانه ffmpeg.js بارگذاری نشده است. مسیر فایل را بررسی کن."
+        "کتابخانه FFmpeg بارگذاری نشده است. اتصال اینترنت را بررسی کن."
       );
     }
 
-    setStatus("در حال آماده‌سازی موتور ساخت ویدئو...");
+    status("در حال بارگذاری موتور ساخت ویدئو...");
 
-    ffmpeg = new window.FFmpegWASM.FFmpeg();
+    const { FFmpeg } = window.FFmpegWASM;
+    const { toBlobURL } = window.FFmpegUtil;
+
+    ffmpeg = new FFmpeg();
 
     ffmpeg.on("log", ({ message }) => {
-      console.log("[FFmpeg]", message);
+      console.log("FFmpeg:", message);
     });
 
     ffmpeg.on("progress", ({ progress }) => {
       if (Number.isFinite(progress)) {
-        const percent = Math.max(
-          0,
-          Math.min(100, Math.round(progress * 100))
+        status(
+          "در حال ساخت کلیپ: " +
+          Math.round(progress * 100) + "٪"
         );
-
-        setStatus(`در حال ساخت کلیپ... ${percent}٪`);
       }
     });
 
-    const workerURL = getLocalURL("./ffmpeg/814.ffmpeg.js");
+    const coreBase =
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+
+    const coreURL = await toBlobURL(
+      `${coreBase}/ffmpeg-core.js`,
+      "text/javascript"
+    );
+
+    const wasmURL = await toBlobURL(
+      `${coreBase}/ffmpeg-core.wasm`,
+      "application/wasm"
+    );
+
+    const workerURL = await toBlobURL(
+      "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js",
+      "text/javascript"
+    );
 
     await ffmpeg.load({
-      coreURL: getLocalURL("./ffmpeg/ffmpeg-core.js"),
-      wasmURL: getLocalURL("./ffmpeg/ffmpeg-core.wasm"),
+      coreURL,
+      wasmURL,
       classWorkerURL: workerURL
     });
 
-    isLoaded = true;
-    setStatus("موتور ساخت ویدئو آماده است.");
+    loaded = true;
   }
 
-  function getMusicExtension(file) {
-    const match = file.name.match(/\.([a-zA-Z0-9]+)$/);
-    return match ? match[1].toLowerCase() : "mp3";
-  }
-
-  async function fetchImage(path) {
-    const response = await fetch(getLocalURL(path));
+  async function fetchLocalImage(name) {
+    const response = await fetch("./" + name);
 
     if (!response.ok) {
-      throw new Error(`تصویر ${path} پیدا نشد.`);
+      throw new Error("تصویر " + name + " پیدا نشد.");
     }
 
     return new Uint8Array(await response.arrayBuffer());
   }
 
-  async function createVideo() {
-    if (isGenerating) return;
+  function getExtension(file) {
+    const match = file.name.match(/\.([a-z0-9]+)$/i);
+    return match ? match[1].toLowerCase() : "mp3";
+  }
 
-    const musicFile = musicInput.files?.[0];
+  async function makeVideo() {
+    if (busy) return;
 
-    if (!musicFile) {
-      setStatus("لطفاً ابتدا فایل موسیقی را انتخاب کن.");
+    const music = musicInput.files?.[0];
+
+    if (!music) {
+      status("ابتدا یک فایل موسیقی انتخاب کن.");
       return;
     }
 
-    const duration = Number(durationInput?.value || 30);
+    const duration = Number(durationInput.value);
 
-    if (!Number.isFinite(duration) || duration < 10) {
-      setStatus("مدت کلیپ معتبر نیست.");
+    if (!Number.isFinite(duration) || duration < 10 || duration > 60) {
+      status("مدت کلیپ باید بین ۱۰ تا ۶۰ ثانیه باشد.");
       return;
     }
 
-    isGenerating = true;
+    busy = true;
     generateButton.disabled = true;
 
     try {
-      await loadFFmpeg();
+      await loadEngine();
 
-      setStatus("در حال آماده‌سازی تصاویر...");
+      status("در حال خواندن تصاویر...");
 
-      const images = [
+      const imageNames = [
         "1.jpeg",
         "2.jpeg",
         "3.jpeg",
         "4.jpeg"
       ];
 
-      for (let i = 0; i < images.length; i++) {
-        const data = await fetchImage(images[i]);
-        await ffmpeg.writeFile(`photo${i + 1}.jpeg`, data);
+      for (let i = 0; i < imageNames.length; i++) {
+        const imageData = await fetchLocalImage(imageNames[i]);
+
+        await ffmpeg.writeFile(
+          `photo${i + 1}.jpeg`,
+          imageData
+        );
       }
 
-      const extension = getMusicExtension(musicFile);
-      const audioFileName = `music.${extension}`;
+      const extension = getExtension(music);
+      const audioName = `music.${extension}`;
+
+      status("در حال آماده‌سازی موسیقی...");
 
       await ffmpeg.writeFile(
-        audioFileName,
-        new Uint8Array(await musicFile.arrayBuffer())
+        audioName,
+        new Uint8Array(await music.arrayBuffer())
       );
 
-      const transition = 0.8;
-      const segment = (duration + 3 * transition) / 4;
-      const frames = Math.round(segment * 25);
+      const fade = 0.7;
+      const segment = (duration + 3 * fade) / 4;
 
       const args = [];
 
@@ -147,7 +159,7 @@
 
       args.push(
         "-stream_loop", "-1",
-        "-i", audioFileName
+        "-i", audioName
       );
 
       const filters = [];
@@ -155,49 +167,49 @@
       for (let i = 0; i < 4; i++) {
         filters.push(
           `[${i}:v]` +
-          `scale=1280:720:force_original_aspect_ratio=increase,` +
-          `crop=1280:720,` +
-          `setsar=1,` +
-          `fps=25,` +
-          `zoompan=z='min(zoom+0.001,1.12)':` +
-          `d=1:s=1280x720:fps=25,` +
-          `format=yuv420p,` +
-          `settb=AVTB,` +
-          `setpts=PTS-STARTPTS[v${i}]`
+          "scale=1280:720:force_original_aspect_ratio=increase," +
+          "crop=1280:720," +
+          "setsar=1," +
+          "fps=25," +
+          "format=yuv420p," +
+          `trim=duration=${segment.toFixed(3)},` +
+          "setpts=PTS-STARTPTS" +
+          `[v${i}]`
         );
       }
 
-      let lastVideo = "v0";
+      let previous = "v0";
 
       for (let i = 1; i < 4; i++) {
-        const offset = (segment - transition) * i;
-        const nextVideo = `x${i}`;
+        const next = `transition${i}`;
+        const offset = i * (segment - fade);
 
         filters.push(
-          `[${lastVideo}][v${i}]` +
-          `xfade=transition=fade:` +
-          `duration=${transition}:` +
-          `offset=${offset.toFixed(3)}[${nextVideo}]`
+          `[${previous}][v${i}]` +
+          `xfade=transition=fade:duration=${fade}:` +
+          `offset=${offset.toFixed(3)}` +
+          `[${next}]`
         );
 
-        lastVideo = nextVideo;
+        previous = next;
       }
 
       filters.push(
-        `[${lastVideo}]trim=duration=${duration},` +
-        `setpts=PTS-STARTPTS[vout]`
+        `[${previous}]` +
+        `trim=duration=${duration},` +
+        "setpts=PTS-STARTPTS[vout]"
       );
 
       filters.push(
-        `[4:a]` +
+        "[4:a]" +
         `atrim=duration=${duration},` +
-        `asetpts=PTS-STARTPTS,` +
-        `afade=t=in:st=0:d=1.5,` +
+        "asetpts=PTS-STARTPTS," +
+        "afade=t=in:st=0:d=1.5," +
         `afade=t=out:st=${Math.max(0, duration - 2)}:d=2,` +
-        `volume=0.85[aout]`
+        "volume=0.85[aout]"
       );
 
-      setStatus("در حال ساخت کلیپ حرفه‌ای...");
+      status("در حال ساخت ویدئو...");
 
       await ffmpeg.exec([
         ...args,
@@ -215,46 +227,43 @@
         "-b:a", "192k",
         "-movflags", "+faststart",
         "-shortest",
-        "velayat-professional.mp4"
+        "velayat.mp4"
       ]);
 
-      setStatus("در حال آماده‌سازی فایل MP4...");
+      status("در حال آماده‌سازی فایل نهایی...");
 
-      const result = await ffmpeg.readFile(
-        "velayat-professional.mp4"
-      );
+      const result = await ffmpeg.readFile("velayat.mp4");
 
-      const videoBlob = new Blob(
+      const blob = new Blob(
         [result],
         { type: "video/mp4" }
       );
 
-      if (outputURL) {
-        URL.revokeObjectURL(outputURL);
+      if (videoURL) {
+        URL.revokeObjectURL(videoURL);
       }
 
-      outputURL = URL.createObjectURL(videoBlob);
-      preview.src = outputURL;
+      videoURL = URL.createObjectURL(blob);
+
+      preview.src = videoURL;
       preview.load();
 
-      if (downloadButton) {
-        downloadButton.href = outputURL;
-        downloadButton.download = "velayat-school.mp4";
-        downloadButton.hidden = false;
-      }
+      downloadButton.href = videoURL;
+      downloadButton.download = "velayat-school.mp4";
+      downloadButton.hidden = false;
 
-      setStatus("کلیپ با موفقیت ساخته شد. می‌توانی آن را تماشا یا دانلود کنی.");
+      status("کلیپ MP4 ساخته شد.");
 
     } catch (error) {
       console.error(error);
 
-      setStatus(
-        "ساخت کلیپ ناموفق بود: " +
-        (error?.message || "خطای ناشناخته")
+      status(
+        "خطا در ساخت کلیپ: " +
+        (error?.message || "خطای نامشخص")
       );
 
     } finally {
-      isGenerating = false;
+      busy = false;
       generateButton.disabled = false;
     }
   }
@@ -262,20 +271,16 @@
   musicInput.addEventListener("change", () => {
     const file = musicInput.files?.[0];
 
-    if (musicName) {
-      musicName.textContent = file
-        ? file.name
-        : "هنوز موسیقی انتخاب نشده است";
-    }
+    musicName.textContent = file
+      ? file.name
+      : "هنوز موسیقی انتخاب نشده است.";
 
     if (file) {
-      setStatus("موسیقی انتخاب شد. برای ساخت کلیپ آماده‌ای.");
+      status("موسیقی انتخاب شد. آماده ساخت کلیپ هستی.");
     }
   });
 
-  generateButton.addEventListener("click", createVideo);
+  generateButton.addEventListener("click", makeVideo);
 
-  if (downloadButton) {
-    downloadButton.hidden = true;
-  }
+  downloadButton.hidden = true;
 })();
