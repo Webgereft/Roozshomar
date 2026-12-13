@@ -1,356 +1,252 @@
 
-// ===============================
-// تقویم شمسی مدرسه ولایت
-// ===============================
-
-const calendarTitle = document.getElementById("calendar-title");
-const calendarDays = document.getElementById("calendar-days");
-const previousMonthButton = document.getElementById("prev-month");
-const nextMonthButton = document.getElementById("next-month");
-const selectedDateInfo = document.getElementById("selected-date-info");
-
-
-// نام ماه‌های شمسی
-
 const persianMonths = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند"
+  "فروردین", "اردیبهشت", "خرداد", "تیر",
+  "مرداد", "شهریور", "مهر", "آبان",
+  "آذر", "دی", "بهمن", "اسفند"
 ];
-
-
-// نام روزهای هفته
 
 const persianWeekdays = [
-  "یکشنبه",
-  "دوشنبه",
-  "سه‌شنبه",
-  "چهارشنبه",
-  "پنجشنبه",
-  "جمعه",
-  "شنبه"
+  "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه",
+  "پنجشنبه", "جمعه", "شنبه"
 ];
 
-
-// تبدیل اعداد انگلیسی به فارسی
-
-function toPersianNumber(number) {
-  return String(number).replace(/\d/g, digit => {
-    return "۰۱۲۳۴۵۶۷۸۹"[digit];
-  });
-}
-
-
-// تاریخ امروز به وقت تهران
-
-function getTehranToday() {
-  const formatter = new Intl.DateTimeFormat(
-    "en-US-u-ca-persian",
-    {
-      timeZone: "Asia/Tehran",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
-  );
-
-  const parts = formatter.formatToParts(new Date());
+function getPersianParts(date) {
+  const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(date);
 
   const result = {};
-
   parts.forEach(part => {
-    if (part.type === "year") {
-      result.year = Number(part.value);
-    }
-
-    if (part.type === "month") {
-      result.month = Number(part.value);
-    }
-
-    if (part.type === "day") {
-      result.day = Number(part.value);
+    if (part.type !== "literal") {
+      result[part.type] = Number(
+        part.value.replace(/[۰-۹]/g, digit =>
+          "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)
+        )
+      );
     }
   });
 
   return result;
 }
 
-
-// تبدیل تاریخ میلادی به شمسی
-
-function getPersianDate(date) {
-  const formatter = new Intl.DateTimeFormat(
-    "en-US-u-ca-persian",
-    {
-      timeZone: "Asia/Tehran",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
-  );
-
-  const parts = formatter.formatToParts(date);
-
-  const result = {};
-
-  parts.forEach(part => {
-    if (part.type === "year") {
-      result.year = Number(part.value);
-    }
-
-    if (part.type === "month") {
-      result.month = Number(part.value);
-    }
-
-    if (part.type === "day") {
-      result.day = Number(part.value);
-    }
-  });
-
-  return result;
+function persianNumber(value) {
+  return Number(value).toLocaleString("fa-IR");
 }
 
+function getPersianDateText(date) {
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  }).format(date);
+}
 
-// ساخت یک تاریخ میلادی با درنظرگرفتن اختلاف ماه شمسی
+function getPersianMonthName(date) {
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    month: "long",
+    year: "numeric"
+  }).format(date);
+}
 
-function getPersianMonthStart(year, month) {
-  const approximateDate = new Date(
-    Date.UTC(year + 621, month - 1, 21, 12)
-  );
+function normalizePersianNumber(value) {
+  return String(value)
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+}
 
-  for (let offset = -5; offset <= 5; offset++) {
-    const testDate = new Date(approximateDate);
+const calendarEvents = {
+  "1-1": {
+    title: "آغاز سال نو",
+    description: "فرارسیدن نوروز و آغاز سال جدید خورشیدی."
+  },
+  "1-2": {
+    title: "تعطیلات نوروز",
+    description: "روزهای آغاز سال نو و فرصت دیدار خانواده."
+  },
+  "1-12": {
+    title: "روز جمهوری اسلامی ایران",
+    description: "یکی از مناسبت‌های ملی تقویم ایران."
+  },
+  "1-13": {
+    title: "روز طبیعت",
+    description: "روز توجه به طبیعت و پاسداشت محیط زیست."
+  },
+  "2-1": {
+    title: "روز بزرگداشت سعدی",
+    description: "گرامیداشت شاعر نامدار ایرانی، سعدی شیرازی."
+  },
+  "3-14": {
+    title: "روز بزرگداشت فردوسی",
+    description: "گرامیداشت حکیم ابوالقاسم فردوسی."
+  },
+  "6-31": {
+    title: "روز صنعت دفاعی",
+    description: "یکی از مناسبت‌های تقویم ملی."
+  },
+  "7-1": {
+    title: "آغاز مهر",
+    description: "شروع فصل پاییز و بازگشایی مدارس."
+  },
+  "9-30": {
+    title: "شب یلدا",
+    description: "آیین دیرینه ایرانی در بلندترین شب سال."
+  },
+  "11-22": {
+    title: "سالروز پیروزی انقلاب اسلامی",
+    description: "یکی از مناسبت‌های رسمی تقویم ایران."
+  }
+};
 
-    testDate.setUTCDate(testDate.getUTCDate() + offset);
+function getEventForDate(date) {
+  const parts = getPersianParts(date);
+  return calendarEvents[`${parts.month}-${parts.day}`] || null;
+}
 
-    const persianDate = getPersianDate(testDate);
+function getTodayEvent() {
+  const event = getEventForDate(new Date());
 
-    if (
-      persianDate.year === year &&
-      persianDate.month === month &&
-      persianDate.day === 1
-    ) {
-      return testDate;
-    }
+  if (event) {
+    return event;
   }
 
-  return approximateDate;
+  return {
+    title: "روز عادی و پربرکت",
+    description: "امروز فرصتی تازه برای یادگیری، رشد و مهربانی است."
+  };
 }
 
+function getTehranDate() {
+  const now = new Date();
 
-// تعداد روزهای ماه شمسی
+  const tehranText = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
 
-function getPersianMonthLength(year, month) {
-  const start = getPersianMonthStart(year, month);
+  const [year, month, day] = tehranText.split("-").map(Number);
 
-  let nextMonth;
-  let nextYear = year;
-
-  if (month === 12) {
-    nextMonth = 1;
-    nextYear++;
-  } else {
-    nextMonth = month + 1;
-  }
-
-  const nextStart = getPersianMonthStart(
-    nextYear,
-    nextMonth
-  );
-
-  const difference = Math.round(
-    (nextStart.getTime() - start.getTime()) /
-    (1000 * 60 * 60 * 24)
-  );
-
-  return difference;
+  return new Date(Date.UTC(year, month - 1, day, 12));
 }
 
-
-// وضعیت فعلی تقویم
-
-const today = getTehranToday();
-
-let displayedYear = today.year;
-let displayedMonth = today.month;
-
-let selectedDay = today.day;
-
-
-// رسم تقویم
+function getTehranWeekday() {
+  return new Intl.DateTimeFormat("fa-IR", {
+    timeZone: "Asia/Tehran",
+    weekday: "long"
+  }).format(new Date());
+}
 
 function renderCalendar() {
-  if (!calendarTitle || !calendarDays) {
+  const container = document.getElementById("calendar-days");
+  const title = document.getElementById("calendar-title");
+  const info = document.getElementById("selected-date-info");
+
+  if (!container || !title) return;
+
+  const currentPersian = getPersianParts(calendarCursor);
+  title.textContent = getPersianMonthName(calendarCursor);
+
+  container.innerHTML = "";
+
+  // پیدا کردن روز اول ماه شمسی با پیمایش تاریخ میلادی
+  let firstDay = new Date(calendarCursor);
+  firstDay.setUTCDate(1);
+
+  let found = null;
+
+  for (let offset = -10; offset <= 10; offset++) {
+    const test = new Date(firstDay);
+    test.setUTCDate(firstDay.getUTCDate() + offset);
+
+    const p = getPersianParts(test);
+
+    if (p.year === currentPersian.year &&
+        p.month === currentPersian.month &&
+        p.day === 1) {
+      found = test;
+      break;
+    }
+  }
+
+  if (!found) {
+    info.textContent = "نمایش این ماه در مرورگر پشتیبانی نشد.";
     return;
   }
 
-  calendarTitle.textContent =
-    `${persianMonths[displayedMonth - 1]} ${toPersianNumber(displayedYear)}`;
+  const offset = (found.getUTCDay() + 1) % 7;
+  const monthDays = [];
 
-  calendarDays.innerHTML = "";
+  const date = new Date(found);
 
-  const firstDay = getPersianMonthStart(
-    displayedYear,
-    displayedMonth
-  );
+  while (true) {
+    const p = getPersianParts(date);
 
-  // در تقویم شمسی، هفته از شنبه شروع می‌شود.
-  // روز میلادی یکشنبه برابر 0 است؛ شنبه برابر 6.
-  const firstWeekday = firstDay.getUTCDay();
+    if (p.year !== currentPersian.year ||
+        p.month !== currentPersian.month) {
+      break;
+    }
 
-  const startingOffset = (firstWeekday + 1) % 7;
-
-  const monthLength = getPersianMonthLength(
-    displayedYear,
-    displayedMonth
-  );
-
-  // خانه‌های خالی ابتدای ماه
-
-  for (let i = 0; i < startingOffset; i++) {
-    const emptyCell = document.createElement("button");
-
-    emptyCell.className = "empty-day";
-    emptyCell.disabled = true;
-    emptyCell.setAttribute("aria-hidden", "true");
-
-    calendarDays.appendChild(emptyCell);
+    monthDays.push(new Date(date));
+    date.setUTCDate(date.getUTCDate() + 1);
   }
 
-  // روزهای ماه
+  for (let i = 0; i < offset; i++) {
+    const empty = document.createElement("button");
+    empty.className = "empty";
+    empty.disabled = true;
+    container.appendChild(empty);
+  }
 
-  for (let day = 1; day <= monthLength; day++) {
-    const dayButton = document.createElement("button");
+  const today = getPersianParts(new Date());
 
-    dayButton.type = "button";
-    dayButton.textContent = toPersianNumber(day);
+  monthDays.forEach(dayDate => {
+    const parts = getPersianParts(dayDate);
+    const button = document.createElement("button");
 
-    dayButton.setAttribute(
-      "aria-label",
-      `${toPersianNumber(day)} ${persianMonths[displayedMonth - 1]}`
-    );
+    button.textContent = persianNumber(parts.day);
 
-    // مشخص‌کردن امروز
-
-    if (
-      displayedYear === today.year &&
-      displayedMonth === today.month &&
-      day === today.day
-    ) {
-      dayButton.classList.add("today");
+    if (parts.year === today.year &&
+        parts.month === today.month &&
+        parts.day === today.day) {
+      button.classList.add("today");
     }
 
-    // مشخص‌کردن روز انتخاب‌شده
+    button.addEventListener("click", () => {
+      container.querySelectorAll("button").forEach(btn =>
+        btn.classList.remove("selected")
+      );
 
-    if (
-      displayedYear === selectedYear &&
-      displayedMonth === selectedMonth &&
-      day === selectedDay
-    ) {
-      dayButton.classList.add("selected");
-    }
+      button.classList.add("selected");
 
-    dayButton.addEventListener("click", function () {
-      selectedDay = day;
+      const event = getEventForDate(dayDate);
 
-      renderCalendar();
-      showSelectedDate();
+      info.textContent = event
+        ? `${getPersianDateText(dayDate)} — ${event.title}: ${event.description}`
+        : `${getPersianDateText(dayDate)} — روزی تازه برای یادگیری و امید.`;
     });
 
-    calendarDays.appendChild(dayButton);
-  }
-
-  showSelectedDate();
-}
-
-
-// تاریخ انتخاب‌شده
-
-let selectedYear = displayedYear;
-let selectedMonth = displayedMonth;
-
-
-// نمایش اطلاعات روز انتخاب‌شده
-
-function showSelectedDate() {
-  if (!selectedDateInfo) {
-    return;
-  }
-
-  const dateText =
-    `${toPersianNumber(selectedDay)} ` +
-    `${persianMonths[selectedMonth - 1]} ` +
-    `${toPersianNumber(selectedYear)}`;
-
-  const monthStart = getPersianMonthStart(
-    selectedYear,
-    selectedMonth
-  );
-
-  const selectedGregorianDate = new Date(monthStart);
-
-  selectedGregorianDate.setUTCDate(
-    selectedGregorianDate.getUTCDate() + selectedDay - 1
-  );
-
-  const weekday = persianWeekdays[
-    selectedGregorianDate.getUTCDay()
-  ];
-
-  selectedDateInfo.textContent =
-    `${weekday}، ${dateText}`;
-}
-
-
-// رفتن به ماه قبل
-
-if (previousMonthButton) {
-  previousMonthButton.addEventListener("click", function () {
-    displayedMonth--;
-
-    if (displayedMonth < 1) {
-      displayedMonth = 12;
-      displayedYear--;
-    }
-
-    selectedYear = displayedYear;
-    selectedMonth = displayedMonth;
-    selectedDay = 1;
-
-    renderCalendar();
+    container.appendChild(button);
   });
 }
 
+let calendarCursor = new Date();
+calendarCursor.setUTCHours(12, 0, 0, 0);
 
-// رفتن به ماه بعد
-
-if (nextMonthButton) {
-  nextMonthButton.addEventListener("click", function () {
-    displayedMonth++;
-
-    if (displayedMonth > 12) {
-      displayedMonth = 1;
-      displayedYear++;
-    }
-
-    selectedYear = displayedYear;
-    selectedMonth = displayedMonth;
-    selectedDay = 1;
-
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("prev-month")?.addEventListener("click", () => {
+    calendarCursor.setUTCDate(1);
+    calendarCursor.setUTCMonth(calendarCursor.getUTCMonth() - 1);
     renderCalendar();
   });
-}
 
+  document.getElementById("next-month")?.addEventListener("click", () => {
+    calendarCursor.setUTCDate(1);
+    calendarCursor.setUTCMonth(calendarCursor.getUTCMonth() + 1);
+    renderCalendar();
+  });
 
-// شروع تقویم
-
-renderCalendar();
+  renderCalendar();
+});
