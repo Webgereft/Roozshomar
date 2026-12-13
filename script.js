@@ -1,311 +1,323 @@
 
-"use strict";
+document.addEventListener("DOMContentLoaded", function () {
 
-// نام ماه‌های شمسی
-const persianMonths = [
-  "فروردین", "اردیبهشت", "خرداد",
-  "تیر", "مرداد", "شهریور",
-  "مهر", "آبان", "آذر",
-  "دی", "بهمن", "اسفند"
-];
-
-const persianWeekdays = [
-  "یکشنبه", "دوشنبه", "سه‌شنبه",
-  "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"
-];
-
-// تاریخ شمسی تهران
-function getTehranDate() {
-  const now = new Date();
-
-  const parts = new Intl.DateTimeFormat(
-    "en-US-u-ca-persian",
-    {
-      timeZone: "Asia/Tehran",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
-  ).formatToParts(now);
-
-  const getPart = name =>
-    Number(parts.find(p => p.type === name).value);
-
-  return {
-    year: getPart("year"),
-    month: getPart("month"),
-    day: getPart("day")
-  };
-}
-
-// ساعت تهران
-function updateClock() {
-  const clock = document.getElementById("live-clock");
-
-  if (!clock) return;
-
-  clock.textContent = new Intl.DateTimeFormat("fa-IR", {
-    timeZone: "Asia/Tehran",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false
-  }).format(new Date());
-}
-
-// نمایش تاریخ امروز
-function updateDate() {
+  // عناصر ساعت و تاریخ
+  const clockElement = document.getElementById("live-clock");
   const dateElement = document.getElementById("live-date");
   const weekdayElement = document.getElementById("today-weekday");
   const fullDateElement = document.getElementById("today-full-date");
 
-  const now = new Date();
+  // عناصر تقویم
+  const calendarTitle = document.getElementById("calendar-title");
+  const calendarDays = document.getElementById("calendar-days");
+  const selectedDateInfo = document.getElementById("selected-date-info");
+  const prevButton = document.getElementById("prev-month");
+  const nextButton = document.getElementById("next-month");
 
-  const dateText = new Intl.DateTimeFormat("fa-IR", {
-    timeZone: "Asia/Tehran",
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  }).format(now);
+  const timeZone = "Asia/Tehran";
 
-  const weekday = new Intl.DateTimeFormat("fa-IR", {
-    timeZone: "Asia/Tehran",
-    weekday: "long"
-  }).format(now);
+  const persianMonths = [
+    "فروردین",
+    "اردیبهشت",
+    "خرداد",
+    "تیر",
+    "مرداد",
+    "شهریور",
+    "مهر",
+    "آبان",
+    "آذر",
+    "دی",
+    "بهمن",
+    "اسفند"
+  ];
 
-  if (dateElement) dateElement.textContent = dateText;
-  if (weekdayElement) weekdayElement.textContent = weekday;
-  if (fullDateElement) fullDateElement.textContent = dateText;
-}
+  const weekDays = [
+    "شنبه",
+    "یکشنبه",
+    "دوشنبه",
+    "سه‌شنبه",
+    "چهارشنبه",
+    "پنجشنبه",
+    "جمعه"
+  ];
 
-// تقویم شمسی
-let calendarYear;
-let calendarMonth;
-let selectedDay = null;
+  const persianNumbers = new Intl.NumberFormat("fa-IR");
 
-function getPersianMonthInfo(year, month) {
-  const date = new Date();
-
-  const formatter = new Intl.DateTimeFormat(
-    "en-US-u-ca-persian",
-    {
-      timeZone: "Asia/Tehran",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
-  );
-
-  // پیدا کردن روز اول ماه شمسی
-  for (let i = 0; i < 32; i++) {
-    const candidate = new Date(
-      Date.UTC(2020, 0, 1 + i)
-    );
-  }
-
-  return formatter;
-}
-
-function getMonthDays(year, month) {
-  const firstDay = new Date(
-    Date.UTC(2020, 2, 20)
-  );
-
-  // استفاده از تقویم ایرانی برای محاسبه تعداد روزها
   const persianFormatter = new Intl.DateTimeFormat(
     "en-US-u-ca-persian",
     {
-      timeZone: "UTC",
+      timeZone: timeZone,
       year: "numeric",
       month: "numeric",
       day: "numeric"
     }
   );
 
-  let count = 0;
+  const weekdayFormatter = new Intl.DateTimeFormat(
+    "fa-IR",
+    {
+      timeZone: timeZone,
+      weekday: "long"
+    }
+  );
 
-  // جست‌وجوی روزهای ماه موردنظر
-  const start = new Date(Date.UTC(2020, 2, 20));
-  const end = new Date(Date.UTC(2035, 2, 20));
+  let currentYear;
+  let currentMonth;
+  let selectedDay = null;
 
-  for (
-    let date = new Date(start);
-    date <= end;
-    date.setUTCDate(date.getUTCDate() + 1)
-  ) {
+  // تبدیل تاریخ میلادی به شمسی
+  function getPersianDate(date) {
     const parts = persianFormatter.formatToParts(date);
 
-    const y = Number(parts.find(p => p.type === "year").value);
-    const m = Number(parts.find(p => p.type === "month").value);
+    const result = {};
 
-    if (y === year && m === month) {
-      count++;
-    }
-  }
-
-  return count;
-}
-
-function getFirstWeekday(year, month) {
-  const formatter = new Intl.DateTimeFormat(
-    "en-US-u-ca-persian",
-    {
-      timeZone: "UTC",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
-  );
-
-  const start = new Date(Date.UTC(2020, 2, 20));
-  const end = new Date(Date.UTC(2035, 2, 20));
-
-  for (
-    let date = new Date(start);
-    date <= end;
-    date.setUTCDate(date.getUTCDate() + 1)
-  ) {
-    const parts = formatter.formatToParts(date);
-
-    const y = Number(parts.find(p => p.type === "year").value);
-    const m = Number(parts.find(p => p.type === "month").value);
-    const d = Number(parts.find(p => p.type === "day").value);
-
-    if (y === year && m === month && d === 1) {
-      return (date.getUTCDay() + 1) % 7;
-    }
-  }
-
-  return 0;
-}
-
-function renderCalendar() {
-  const title = document.getElementById("calendar-title");
-  const daysContainer = document.getElementById("calendar-days");
-
-  if (!title || !daysContainer) return;
-
-  title.textContent =
-    persianMonths[calendarMonth - 1] + " " + calendarYear;
-
-  daysContainer.innerHTML = "";
-
-  const weekdayNames = [
-    "ش", "ی", "د", "س", "چ", "پ", "ج"
-  ];
-
-  weekdayNames.forEach(name => {
-    const item = document.createElement("div");
-    item.textContent = name;
-    item.style.fontWeight = "bold";
-    item.style.color = "#176653";
-    daysContainer.appendChild(item);
-  });
-
-  const firstWeekday = getFirstWeekday(
-    calendarYear,
-    calendarMonth
-  );
-
-  const totalDays = getMonthDays(
-    calendarYear,
-    calendarMonth
-  );
-
-  for (let i = 0; i < firstWeekday; i++) {
-    daysContainer.appendChild(document.createElement("div"));
-  }
-
-  const today = getTehranDate();
-
-  for (let day = 1; day <= totalDays; day++) {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.textContent = day.toLocaleString("fa-IR");
-
-    if (
-      today.year === calendarYear &&
-      today.month === calendarMonth &&
-      today.day === day
-    ) {
-      button.style.background = "#d5b45b";
-      button.style.color = "#123b35";
-      button.style.fontWeight = "bold";
-    }
-
-    button.addEventListener("click", () => {
-      selectedDay = day;
-
-      const info = document.getElementById(
-        "selected-date-info"
-      );
-
-      if (info) {
-        info.textContent =
-          day.toLocaleString("fa-IR") + " " +
-          persianMonths[calendarMonth - 1] +
-          " " + calendarYear.toLocaleString("fa-IR");
+    parts.forEach(function (part) {
+      if (part.type !== "literal") {
+        result[part.type] = Number(part.value);
       }
     });
 
-    daysContainer.appendChild(button);
-  }
-}
-
-// تغییر ماه
-function changeMonth(amount) {
-  calendarMonth += amount;
-
-  if (calendarMonth > 12) {
-    calendarMonth = 1;
-    calendarYear++;
+    return {
+      year: result.year,
+      month: result.month,
+      day: result.day
+    };
   }
 
-  if (calendarMonth < 1) {
-    calendarMonth = 12;
-    calendarYear--;
+  // تبدیل اعداد به فارسی
+  function faNumber(number) {
+    return persianNumbers.format(number);
   }
 
-  renderCalendar();
-}
+  // ساعت زنده تهران
+  function updateClock() {
+    const now = new Date();
 
-// شروع تقویم
-function initCalendar() {
-  const today = getTehranDate();
+    if (clockElement) {
+      clockElement.textContent = new Intl.DateTimeFormat(
+        "fa-IR",
+        {
+          timeZone: timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }
+      ).format(now);
+    }
 
-  calendarYear = today.year;
-  calendarMonth = today.month;
+    if (dateElement) {
+      dateElement.textContent = new Intl.DateTimeFormat(
+        "fa-IR",
+        {
+          timeZone: timeZone,
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }
+      ).format(now);
+    }
 
-  const previous = document.getElementById("prev-month");
-  const next = document.getElementById("next-month");
+    if (weekdayElement) {
+      weekdayElement.textContent = weekdayFormatter.format(now);
+    }
 
-  if (previous) {
-    previous.addEventListener("click", () => changeMonth(-1));
+    if (fullDateElement) {
+      fullDateElement.textContent = new Intl.DateTimeFormat(
+        "fa-IR",
+        {
+          timeZone: timeZone,
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        }
+      ).format(now);
+    }
   }
 
-  if (next) {
-    next.addEventListener("click", () => changeMonth(1));
+  // ساخت تاریخ UTC از تاریخ شمسی
+  function getUTCDate(year, month, day) {
+    const start = Date.UTC(2020, 2, 20);
+    const end = Date.UTC(2035, 2, 20);
+
+    let low = start;
+    let high = end;
+
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      const timestamp = Math.floor(middle / 86400000) * 86400000;
+
+      const date = new Date(timestamp);
+      const p = getPersianDate(date);
+
+      const currentValue = p.year * 10000 + p.month * 100 + p.day;
+      const targetValue = year * 10000 + month * 100 + day;
+
+      if (currentValue === targetValue) {
+        return date;
+      }
+
+      if (currentValue < targetValue) {
+        low = timestamp + 86400000;
+      } else {
+        high = timestamp - 86400000;
+      }
+    }
+
+    return null;
   }
 
-  renderCalendar();
-}
+  // تعداد روزهای ماه شمسی
+  function getMonthDays(year, month) {
+    const first = getUTCDate(year, month, 1);
 
-// راه‌اندازی سایت
-function initializeSchoolSite() {
+    if (!first) return 30;
+
+    let count = 0;
+    let date = new Date(first);
+
+    while (count < 32) {
+      const p = getPersianDate(date);
+
+      if (p.year !== year || p.month !== month) {
+        break;
+      }
+
+      count++;
+      date = new Date(date.getTime() + 86400000);
+    }
+
+    return count;
+  }
+
+  // روز هفته اولین روز ماه
+  function getFirstWeekday(year, month) {
+    const first = getUTCDate(year, month, 1);
+
+    if (!first) return 0;
+
+    // شنبه = صفر
+    return (first.getUTCDay() + 1) % 7;
+  }
+
+  // نمایش تقویم
+  function renderCalendar() {
+    if (!calendarDays || !calendarTitle) return;
+
+    calendarTitle.textContent =
+      persianMonths[currentMonth - 1] + " " + faNumber(currentYear);
+
+    calendarDays.innerHTML = "";
+
+    const firstDay = getFirstWeekday(currentYear, currentMonth);
+    const totalDays = getMonthDays(currentYear, currentMonth);
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "calendar-empty";
+      calendarDays.appendChild(empty);
+    }
+
+    const today = getPersianDate(new Date());
+
+    for (let day = 1; day <= totalDays; day++) {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "calendar-day";
+      button.textContent = faNumber(day);
+
+      if (
+        today.year === currentYear &&
+        today.month === currentMonth &&
+        today.day === day
+      ) {
+        button.classList.add("today");
+      }
+
+      if (
+        selectedDay === day &&
+        selectedDay !== null
+      ) {
+        button.classList.add("selected");
+      }
+
+      button.addEventListener("click", function () {
+        selectedDay = day;
+
+        if (selectedDateInfo) {
+          selectedDateInfo.textContent =
+            weekDays[
+              (firstDay + day - 1) % 7
+            ] +
+            "، " +
+            faNumber(day) +
+            " " +
+            persianMonths[currentMonth - 1] +
+            " " +
+            faNumber(currentYear);
+        }
+
+        renderCalendar();
+      });
+
+      calendarDays.appendChild(button);
+    }
+  }
+
+  // رفتن به ماه قبل
+  if (prevButton) {
+    prevButton.addEventListener("click", function () {
+      currentMonth--;
+
+      if (currentMonth < 1) {
+        currentMonth = 12;
+        currentYear--;
+      }
+
+      selectedDay = null;
+
+      if (selectedDateInfo) {
+        selectedDateInfo.textContent =
+          "برای دیدن اطلاعات روز، روی یکی از روزها بزنید.";
+      }
+
+      renderCalendar();
+    });
+  }
+
+  // رفتن به ماه بعد
+  if (nextButton) {
+    nextButton.addEventListener("click", function () {
+      currentMonth++;
+
+      if (currentMonth > 12) {
+        currentMonth = 1;
+        currentYear++;
+      }
+
+      selectedDay = null;
+
+      if (selectedDateInfo) {
+        selectedDateInfo.textContent =
+          "برای دیدن اطلاعات روز، روی یکی از روزها بزنید.";
+      }
+
+      renderCalendar();
+    });
+  }
+
+  // راه‌اندازی اولیه
+  const today = getPersianDate(new Date());
+
+  currentYear = today.year;
+  currentMonth = today.month;
+
   updateClock();
-  updateDate();
-  initCalendar();
+  renderCalendar();
 
+  // به‌روزرسانی ساعت هر ثانیه
   setInterval(updateClock, 1000);
-  setInterval(updateDate, 60000);
-}
 
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeSchoolSite
-  );
-} else {
-  initializeSchoolSite();
-}
+});
