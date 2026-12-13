@@ -1,7 +1,9 @@
 
 const $ = id => document.getElementById(id);
 
-/* ساعت تهران و تاریخ */
+/* =========================
+   ساعت و تاریخ تهران
+========================= */
 
 function updateClock() {
   const now = new Date();
@@ -36,6 +38,8 @@ function updateClock() {
 }
 
 function updateTodayEvent() {
+  if (typeof getTodayEvent !== "function") return;
+
   const event = getTodayEvent();
 
   $("national-today").textContent = event.title;
@@ -43,42 +47,19 @@ function updateTodayEvent() {
   $("national-status").textContent = "مناسبت امروز";
 }
 
-/* ذکر روز */
+/* =========================
+   ذکر روز
+========================= */
 
 const dailyPrayers = {
-  "شنبه": {
-    arabic: "یا رَبَّ الْعالَمین",
-    meaning: "ای پروردگار جهانیان"
-  },
-  "یکشنبه": {
-    arabic: "یا ذَا الْجَلالِ وَ الْاِکْرام",
-    meaning: "ای صاحب شکوه و بزرگواری"
-  },
-  "دوشنبه": {
-    arabic: "یا قاضِیَ الْحاجات",
-    meaning: "ای برآورنده نیازها"
-  },
-  "سه‌شنبه": {
-    arabic: "یا أَرْحَمَ الرّاحِمین",
-    meaning: "ای مهربان‌ترین مهربانان"
-  },
-  "چهارشنبه": {
-    arabic: "یا حَیُّ یا قَیّوم",
-    meaning: "ای زنده و پاینده"
-  },
-  "پنجشنبه": {
-    arabic: "یا غَفّارَ الذُّنوب",
-    meaning: "ای آمرزنده گناهان"
-  },
-  "جمعه": {
-    arabic: "یا ذَا الْجَلالِ وَ الْاِکْرام",
-    meaning: "ای صاحب شکوه و بزرگواری"
-  }
+  "شنبه": ["یا رَبَّ الْعالَمین", "ای پروردگار جهانیان"],
+  "یکشنبه": ["یا ذَا الْجَلالِ وَ الْاِکْرام", "ای صاحب شکوه و بزرگواری"],
+  "دوشنبه": ["یا قاضِیَ الْحاجات", "ای برآورنده نیازها"],
+  "سه‌شنبه": ["یا أَرْحَمَ الرّاحِمین", "ای مهربان‌ترین مهربانان"],
+  "چهارشنبه": ["یا حَیُّ یا قَیّوم", "ای زنده و پاینده"],
+  "پنجشنبه": ["یا غَفّارَ الذُّنوب", "ای آمرزنده گناهان"],
+  "جمعه": ["یا ذَا الْجَلالِ وَ الْاِکْرام", "ای صاحب شکوه و بزرگواری"]
 };
-
-function normalizeWeekday(name) {
-  return name.replace(/\s/g, "").replace("ي", "ی");
-}
 
 function updatePrayer() {
   const weekday = new Intl.DateTimeFormat("fa-IR", {
@@ -86,20 +67,22 @@ function updatePrayer() {
     weekday: "long"
   }).format(new Date());
 
-  const key = normalizeWeekday(weekday);
+  const normalized = weekday.replace(/\s/g, "").replace("ي", "ی");
 
-  const prayer = Object.entries(dailyPrayers).find(([day]) =>
-    normalizeWeekday(day) === key
+  const entry = Object.entries(dailyPrayers).find(([day]) =>
+    day.replace(/\s/g, "").replace("ي", "ی") === normalized
   );
 
-  const data = prayer ? prayer[1] : dailyPrayers["شنبه"];
+  const data = entry ? entry[1] : dailyPrayers["شنبه"];
 
   $("prayer-day").textContent = `ذکر روز ${weekday}`;
-  $("prayer-arabic").textContent = data.arabic;
-  $("prayer-meaning").textContent = data.meaning;
+  $("prayer-arabic").textContent = data[0];
+  $("prayer-meaning").textContent = data[1];
 }
 
-/* ساخت مستقیم MP4 */
+/* =========================
+   ساخت کلیپ سینمایی MP4
+========================= */
 
 document.addEventListener("DOMContentLoaded", () => {
   updateClock();
@@ -118,30 +101,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let musicFile = null;
   let musicUrl = null;
-  let resultUrl = null;
-  let busy = false;
+  let outputUrl = null;
+  let isWorking = false;
 
   musicInput.addEventListener("change", () => {
     musicFile = musicInput.files?.[0] || null;
 
-    if (!musicFile) {
-      musicName.textContent = "هنوز موسیقی انتخاب نشده است.";
-      return;
-    }
+    if (!musicFile) return;
 
-    if (musicUrl) {
-      URL.revokeObjectURL(musicUrl);
-    }
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
 
     musicUrl = URL.createObjectURL(musicFile);
     musicPreview.src = musicUrl;
 
-    musicName.textContent = `موسیقی انتخاب‌شده: ${musicFile.name}`;
-    status.textContent = "موسیقی انتخاب شد. آماده ساخت کلیپ هستید.";
+    musicName.textContent = `آهنگ انتخابی: ${musicFile.name}`;
+    status.textContent = "آهنگ انتخاب شد. آماده ساخت کلیپ هستید.";
   });
 
-  async function loadFFmpeg() {
-    status.textContent = "در حال بارگذاری موتور MP4...";
+  async function createFFmpeg() {
+    status.textContent = "در حال بارگذاری موتور ساخت MP4...";
 
     const { FFmpeg } = await import(
       "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"
@@ -166,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
         Math.min(100, Math.round(progress * 100))
       );
 
-      status.textContent = `در حال ساخت MP4... ${percent}٪`;
+      status.textContent = `در حال رندر کلیپ حرفه‌ای... ${percent}٪`;
     });
 
     await ffmpeg.load({
@@ -183,39 +161,40 @@ document.addEventListener("DOMContentLoaded", () => {
     return ffmpeg;
   }
 
-  async function createMP4(ffmpeg, audioFile, duration) {
-    status.textContent = "در حال آماده‌سازی تصاویر...";
+  async function fetchImage(ffmpeg, fileName) {
+    status.textContent = `در حال بارگذاری تصویر ${fileName}...`;
 
-    const imageNames = [
-      "1.jpeg",
-      "2.jpeg",
-      "3.jpeg",
-      "4.jpeg"
-    ];
+    const response = await fetch(fileName);
 
-    for (let i = 0; i < imageNames.length; i++) {
-      const name = imageNames[i];
-
-      status.textContent = `در حال بارگذاری تصویر ${i + 1} از 4...`;
-
-      const response = await fetch(name);
-
-      if (!response.ok) {
-        throw new Error(
-          `تصویر ${name} پیدا نشد. مطمئن شوید عکس در ریشه سایت قرار دارد.`
-        );
-      }
-
-      const data = new Uint8Array(await response.arrayBuffer());
-
-      await ffmpeg.writeFile(name, data);
+    if (!response.ok) {
+      throw new Error(
+        `تصویر ${fileName} پیدا نشد. آن را در ریشه ریپازیتوری قرار دهید.`
+      );
     }
 
-    const audioExtension = audioFile.name.split(".").pop()
+    const bytes = new Uint8Array(await response.arrayBuffer());
+
+    await ffmpeg.writeFile(fileName, bytes);
+  }
+
+  function getSafeAudioName(file) {
+    const ext = file.name.split(".").pop()
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
 
-    const audioName = `music.${audioExtension || "mp3"}`;
+    return `music.${ext || "mp3"}`;
+  }
+
+  async function createProfessionalVideo(ffmpeg, audioFile, duration) {
+    const images = ["1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"];
+
+    for (const image of images) {
+      await fetchImage(ffmpeg, image);
+    }
+
+    const audioName = getSafeAudioName(audioFile);
+
+    status.textContent = "در حال آماده‌سازی موسیقی...";
 
     await ffmpeg.writeFile(
       audioName,
@@ -223,96 +202,104 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     /*
-      ایجاد فهرست تصاویر برای FFmpeg.
-      هر تصویر به اندازه یک چهارم زمان کلیپ نمایش داده می‌شود.
+      چهار صحنه با حرکت آرام زوم
+      و محو شدن نرم بین عکس‌ها
     */
 
-    const segmentDuration = duration / 4;
+    const transition = 0.8;
+    const segment = (duration + 3 * transition) / 4;
+    const frames = Math.round(segment * 25);
 
-    const concatContent = [
-      "file '1.jpeg'",
-      `duration ${segmentDuration}`,
-      "file '2.jpeg'",
-      `duration ${segmentDuration}`,
-      "file '3.jpeg'",
-      `duration ${segmentDuration}`,
-      "file '4.jpeg'",
-      `duration ${segmentDuration}`,
-      "file '4.jpeg'"
-    ].join("\n");
+    const filter = `
+[0:v]scale=1280:720:force_original_aspect_ratio=increase,
+crop=1280:720,
+zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=1280x720:fps=25,
+setsar=1,format=yuv420p[v0];
 
-    await ffmpeg.writeFile(
-      "images.txt",
-      new TextEncoder().encode(concatContent)
-    );
+[1:v]scale=1280:720:force_original_aspect_ratio=increase,
+crop=1280:720,
+zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=1280x720:fps=25,
+setsar=1,format=yuv420p[v1];
 
-    status.textContent = "در حال تبدیل مستقیم تصاویر و موسیقی به MP4...";
+[2:v]scale=1280:720:force_original_aspect_ratio=increase,
+crop=1280:720,
+zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=1280x720:fps=25,
+setsar=1,format=yuv420p[v2];
 
-    /*
-      تبدیل مستقیم به MP4:
-      - رزولوشن 1280x720
-      - نرخ 25 فریم
-      - ویدیوی H.264
-      - صدای AAC
-      - پخش تکراری آهنگ در صورت کوتاه بودن
-    */
+[3:v]scale=1280:720:force_original_aspect_ratio=increase,
+crop=1280:720,
+zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=1280x720:fps=25,
+setsar=1,format=yuv420p[v3];
+
+[v0][v1]xfade=transition=fade:duration=${transition}:offset=${segment - transition}[x1];
+
+[x1][v2]xfade=transition=fade:duration=${transition}:offset=${2 * segment - 2 * transition}[x2];
+
+[x2][v3]xfade=transition=fade:duration=${transition}:offset=${3 * segment - 3 * transition}[outv];
+
+[4:a]afade=t=in:st=0:d=1,
+afade=t=out:st=${Math.max(0, duration - 2)}:d=2,
+volume=0.90,
+atrim=0:${duration},
+asetpts=PTS-STARTPTS[outa]
+`.replace(/\n/g, "");
 
     const result = await ffmpeg.exec([
-      "-f", "concat",
-      "-safe", "0",
-      "-i", "images.txt",
+      "-loop", "1", "-t", String(segment), "-i", "1.jpeg",
+      "-loop", "1", "-t", String(segment), "-i", "2.jpeg",
+      "-loop", "1", "-t", String(segment), "-i", "3.jpeg",
+      "-loop", "1", "-t", String(segment), "-i", "4.jpeg",
 
-      "-stream_loop", "-1",
-      "-i", audioName,
+      "-stream_loop", "-1", "-i", audioName,
+
+      "-filter_complex", filter,
+
+      "-map", "[outv]",
+      "-map", "[outa]",
 
       "-t", String(duration),
 
-      "-vf",
-      "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,setsar=1,fps=25,format=yuv420p",
-
       "-c:v", "libx264",
       "-preset", "ultrafast",
-      "-crf", "23",
+      "-crf", "20",
+      "-pix_fmt", "yuv420p",
 
       "-c:a", "aac",
       "-b:a", "192k",
 
-      "-map", "0:v:0",
-      "-map", "1:a:0",
-
       "-movflags", "+faststart",
 
-      "final-video.mp4"
+      "-shortest",
+
+      "velayat-professional.mp4"
     ]);
 
     if (result !== 0) {
-      throw new Error("FFmpeg نتوانست فایل MP4 را تولید کند.");
+      throw new Error("تبدیل تصاویر به MP4 با خطا مواجه شد.");
     }
 
-    status.textContent = "در حال آماده‌سازی فایل دانلود...";
-
-    const output = await ffmpeg.readFile("final-video.mp4");
+    const output = await ffmpeg.readFile("velayat-professional.mp4");
 
     if (!output || output.length < 1000) {
-      throw new Error("فایل خروجی ساخته نشده یا حجم آن بسیار کم است.");
+      throw new Error("فایل خروجی معتبر نیست.");
     }
 
-    return new Blob(
-      [output],
-      { type: "video/mp4" }
-    );
+    return new Blob([output], {
+      type: "video/mp4"
+    });
   }
 
   generateButton.addEventListener("click", async () => {
-    if (busy) return;
+    if (isWorking) return;
 
     if (!musicFile) {
-      status.textContent = "ابتدا موسیقی را از دستگاه انتخاب کنید.";
+      status.textContent = "ابتدا یک آهنگ از دستگاه انتخاب کنید.";
       musicInput.focus();
       return;
     }
 
-    busy = true;
+    isWorking = true;
+
     generateButton.disabled = true;
     generateButton.textContent = "در حال ساخت کلیپ...";
     downloadButton.classList.add("hidden");
@@ -320,32 +307,30 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const duration = Number($("video-duration").value);
 
-      const ffmpeg = await loadFFmpeg();
+      const ffmpeg = await createFFmpeg();
 
-      const mp4Blob = await createMP4(
+      const blob = await createProfessionalVideo(
         ffmpeg,
         musicFile,
         duration
       );
 
-      if (resultUrl) {
-        URL.revokeObjectURL(resultUrl);
-      }
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
 
-      resultUrl = URL.createObjectURL(mp4Blob);
+      outputUrl = URL.createObjectURL(blob);
 
-      videoPreview.src = resultUrl;
+      videoPreview.src = outputUrl;
       videoPreview.load();
 
-      downloadButton.href = resultUrl;
-      downloadButton.download = "velayat-autumn.mp4";
+      downloadButton.href = outputUrl;
+      downloadButton.download = "velayat-professional.mp4";
       downloadButton.classList.remove("hidden");
 
       status.textContent =
-        "کلیپ MP4 با موفقیت ساخته شد. برای ذخیره روی دستگاه، دانلود را بزنید.";
+        "کلیپ حرفه‌ای MP4 ساخته شد. می‌توانید آن را پخش یا دانلود کنید.";
 
     } catch (error) {
-      console.error("Video creation error:", error);
+      console.error(error);
 
       status.textContent =
         "ساخت کلیپ ناموفق بود: " +
@@ -353,7 +338,8 @@ document.addEventListener("DOMContentLoaded", () => {
         " لطفاً دوباره امتحان کنید.";
 
     } finally {
-      busy = false;
+      isWorking = false;
+
       generateButton.disabled = false;
       generateButton.textContent = "ساخت کلیپ MP4";
     }
