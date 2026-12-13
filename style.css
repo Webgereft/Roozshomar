@@ -1,57 +1,35 @@
 
-/* =========================
-   تنظیمات کلی سایت
-========================= */
-
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
-
 :root {
-  --green-dark: #123c35;
-  --green-main: #176653;
-  --green-light: #e8f3ee;
-
-  --navy-dark: #14283f;
-  --navy-main: #203d5d;
-
+  --green: #123c35;
+  --green-light: #1c594c;
   --gold: #c9a45c;
-  --gold-light: #f3e7c9;
-
+  --cream: #f7f5ef;
   --white: #ffffff;
-  --cream: #faf8f2;
-  --text-dark: #26352f;
-  --text-muted: #748078;
-
-  --shadow: 0 12px 35px rgba(18, 60, 53, 0.09);
-  --radius: 22px;
+  --text: #263a34;
+  --muted: #748078;
+  --border: #e6e5dc;
 }
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
 }
 
 body {
-  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  margin: 0;
   background: var(--cream);
-  color: var(--text-dark);
-  line-height: 1.8;
-  overflow-x: hidden;
+  color: var(--text);
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.9;
 }
 
 button,
 input,
 select {
-  font-family: inherit;
-}
-
-button {
-  cursor: pointer;
+  font: inherit;
 }
 
 a {
@@ -59,1206 +37,576 @@ a {
   color: inherit;
 }
 
-img {
-  max-width: 100%;
-  display: block;
-}
+/* افتتاحیه */
 
-section {
-  padding: 75px 7%;
-}
-
-/* =========================
-   انیمیشن افتتاحیه
-========================= */
-
-.intro-screen {
+#intro-screen {
   position: fixed;
   inset: 0;
   z-index: 9999;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background:
-    radial-gradient(circle at center, #24715c, #123c35 65%, #102d28);
-
+  background: var(--green);
   color: white;
-
-  animation: introBackground 1s ease forwards;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: intro-hide 0.6s ease 1s forwards;
 }
 
-.intro-content {
-  text-align: center;
-  animation: introContent 1s ease forwards;
-}
-
-.intro-symbol {
+.intro-logo {
+  font-size: clamp(32px, 6vw, 65px);
   color: var(--gold);
-  font-size: 55px;
-  margin-bottom: 10px;
-  animation: introSymbol 1s ease;
-}
-
-.intro-content h1 {
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.intro-content p {
-  color: #e4d3a8;
-  font-size: 17px;
-  margin-top: 10px;
+  font-weight: bold;
+  animation: intro-zoom 0.8s ease both;
 }
 
 .intro-line {
-  width: 100px;
-  height: 3px;
-  margin: 20px auto 0;
+  height: 2px;
+  width: 0;
   background: var(--gold);
-  border-radius: 20px;
-  animation: introLine 0.8s ease;
+  animation: intro-line 0.7s ease 0.2s forwards;
 }
 
-.intro-hidden {
+#intro-screen p {
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
+  animation: intro-text 0.7s ease 0.35s forwards;
 }
 
-@keyframes introContent {
-  0% {
+@keyframes intro-hide {
+  to {
     opacity: 0;
-    transform: translateY(20px) scale(0.9);
+    visibility: hidden;
+    pointer-events: none;
   }
+}
 
-  50% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+@keyframes intro-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
   }
-
-  100% {
+  to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-@keyframes introSymbol {
-  0% {
-    transform: rotate(-90deg) scale(0.3);
-    opacity: 0;
+@keyframes intro-line {
+  to {
+    width: 180px;
   }
+}
 
-  100% {
-    transform: rotate(0) scale(1);
+@keyframes intro-text {
+  to {
     opacity: 1;
   }
 }
 
-@keyframes introLine {
-  from {
-    width: 0;
-  }
+/* سربرگ */
 
-  to {
-    width: 100px;
-  }
-}
-
-@keyframes introBackground {
-  0% {
-    background-color: #102d28;
-  }
-
-  100% {
-    background-color: #123c35;
-  }
-}
-
-/* =========================
-   سربرگ
-========================= */
-
-.site-header {
-  background: var(--white);
-  border-bottom: 1px solid #e8e8e0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
+.header {
+  background: var(--green);
+  color: white;
+  border-bottom: 3px solid var(--gold);
 }
 
 .header-inner {
-  min-height: 85px;
-  padding: 12px 7%;
-
+  max-width: 1200px;
+  margin: auto;
+  padding: 18px 24px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-
+  align-items: center;
   gap: 25px;
 }
 
-.school-brand {
+.school-logo {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.brand-symbol {
+.logo-symbol {
   width: 52px;
   height: 52px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: var(--green-dark);
-  color: var(--gold);
-
   border: 2px solid var(--gold);
-  border-radius: 15px;
-
-  font-size: 29px;
-  font-weight: 800;
+  color: var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: bold;
 }
 
-.school-brand h1 {
-  color: var(--green-dark);
-  font-size: 21px;
-  font-weight: 800;
+.school-logo h1 {
+  margin: 0;
+  font-size: 22px;
 }
 
-.school-brand p {
-  color: var(--text-muted);
-  font-size: 12px;
+.school-logo p {
+  margin: 0;
+  font-size: 11px;
+  color: #d7e3dd;
 }
 
-.main-nav {
+nav {
   display: flex;
-  align-items: center;
-  gap: 25px;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 
-.main-nav a {
+nav a {
   font-size: 14px;
-  font-weight: 600;
-  color: var(--navy-dark);
-
-  transition: color 0.25s;
+  transition: color 0.2s;
 }
 
-.main-nav a:hover {
+nav a:hover {
   color: var(--gold);
 }
 
-/* =========================
-   بخش خوش‌آمدگویی
-========================= */
+/* بخش اصلی */
 
-.hero-section {
+.hero {
   min-height: 420px;
-  padding: 80px 7%;
-
+  padding: 65px 8%;
+  background:
+    linear-gradient(120deg, rgba(18, 60, 53, 0.97), rgba(28, 89, 76, 0.88));
+  color: white;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  position: relative;
-  overflow: hidden;
-
-  background:
-    linear-gradient(110deg, #123c35, #1d5b49 70%, #174a3d);
-
-  color: white;
+  gap: 35px;
 }
 
 .hero-content {
-  max-width: 650px;
-  position: relative;
-  z-index: 2;
+  max-width: 620px;
 }
 
-.hero-label {
-  display: inline-block;
-  color: var(--gold-light);
-  font-size: 14px;
-  margin-bottom: 20px;
+.gold-label,
+.section-kicker {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
-.hero-content h2 {
-  font-size: clamp(30px, 4vw, 48px);
-  line-height: 1.6;
-  font-weight: 800;
+.hero h2 {
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.5;
+  margin: 12px 0;
 }
 
-.hero-content p {
-  color: #d7e8df;
-  margin-top: 18px;
-  font-size: 16px;
+.hero p {
+  color: #dce8e2;
+  max-width: 550px;
 }
 
-.hero-button {
+.main-button,
+.download-button {
   display: inline-flex;
   align-items: center;
-  gap: 15px;
-
-  margin-top: 30px;
-  padding: 12px 25px;
-
+  justify-content: center;
+  border: none;
+  cursor: pointer;
   background: var(--gold);
-  color: var(--green-dark);
-
-  border-radius: 12px;
-  font-weight: 700;
-
-  transition: 0.3s;
+  color: #20372d;
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: 0.25s;
 }
 
-.hero-button:hover {
-  transform: translateY(-4px);
-  background: #e1c47f;
+.main-button:hover,
+.download-button:hover {
+  background: #e0c17e;
+  transform: translateY(-2px);
 }
 
-.hero-decoration {
-  width: 300px;
-  height: 300px;
-  position: relative;
-  flex-shrink: 0;
+.hero-clock {
+  min-width: 260px;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  text-align: center;
 }
 
-.hero-circle {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(220, 193, 128, 0.5);
+.hero-clock span {
+  color: #d8e5dd;
+  font-size: 13px;
 }
 
-.circle-one {
-  width: 240px;
-  height: 240px;
-  top: 20px;
-  right: 20px;
-}
-
-.circle-two {
-  width: 180px;
-  height: 180px;
-  top: 50px;
-  right: 50px;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.hero-star {
-  position: absolute;
-  top: 85px;
-  right: 100px;
+#live-clock {
+  direction: ltr;
+  font-size: 36px;
   color: var(--gold);
-  font-size: 75px;
+  font-weight: bold;
 }
 
-.hero-leaf {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  color: #a6c4a8;
-  font-size: 60px;
+#live-date {
+  font-size: 13px;
 }
 
-/* =========================
-   ساعت و تاریخ
-========================= */
+/* بخش‌های عمومی */
 
-.today-section {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 25px;
+.section {
+  max-width: 1150px;
+  padding: 65px 25px;
+  margin: auto;
+}
 
-  padding-top: 35px;
-  padding-bottom: 35px;
+.section-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.section-heading h2 {
+  margin: 6px 0;
+  color: var(--green);
+  font-size: 28px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .today-card {
   background: white;
-  padding: 25px;
-  border-radius: var(--radius);
-
-  display: flex;
-  align-items: center;
-  gap: 20px;
-
-  box-shadow: var(--shadow);
-  border: 1px solid #eee;
-}
-
-.today-icon {
-  width: 65px;
-  height: 65px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: var(--green-light);
-  color: var(--green-main);
-
-  border-radius: 18px;
-  font-size: 35px;
-}
-
-.today-text h2 {
-  font-size: 17px;
-  color: var(--green-dark);
-}
-
-.today-text p {
-  font-size: 25px;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-.today-text span {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-/* =========================
-   عنوان بخش‌ها
-========================= */
-
-.section-heading {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  margin-bottom: 35px;
-}
-
-.section-symbol {
-  width: 55px;
-  height: 55px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: var(--green-dark);
-  color: var(--gold);
-
-  border-radius: 16px;
-  font-size: 26px;
-}
-
-.section-heading h2 {
-  color: var(--green-dark);
-  font-size: 26px;
-  font-weight: 800;
-}
-
-.section-heading p {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-/* =========================
-   مناسبت امروز
-========================= */
-
-.national-section {
-  background: #f1f5ef;
-}
-
-.national-card {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-
-  background: white;
   padding: 30px;
-
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 30px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.04);
 }
 
-.national-date-box {
-  min-width: 170px;
-  padding: 25px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  background: var(--green-dark);
-  color: white;
-
-  border-radius: 18px;
+.today-date {
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
 }
 
-.national-small-label {
-  font-size: 13px;
-  color: var(--gold-light);
+.today-date span {
+  color: var(--green-light);
 }
 
-.national-date-box strong {
-  font-size: 27px;
-  margin-top: 10px;
-}
-
-.national-info h3 {
-  color: var(--green-dark);
+.today-date h3 {
   font-size: 22px;
 }
 
-.national-info p {
-  margin-top: 10px;
-  color: var(--text-muted);
-}
-
-.calendar-note {
-  margin-top: 20px;
+.event-label {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--gold);
 }
 
-/* =========================
-   تقویم
-========================= */
-
-.calendar-section {
-  background: var(--cream);
+.today-event h3 {
+  color: var(--green);
 }
+
+.today-event p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#national-status {
+  font-size: 12px;
+  color: var(--green-light);
+}
+
+/* تقویم */
 
 .calendar-card {
-  max-width: 850px;
+  max-width: 620px;
   margin: auto;
-
-  padding: 30px;
-
   background: white;
-  border-radius: var(--radius);
-
-  box-shadow: var(--shadow);
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.04);
 }
 
-.calendar-header {
+.calendar-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  margin-bottom: 25px;
+  margin-bottom: 20px;
 }
 
-.calendar-header h3 {
-  color: var(--green-dark);
-  font-size: 23px;
+.calendar-top h3 {
+  color: var(--green);
 }
 
-.calendar-nav {
-  width: 45px;
-  height: 45px;
-
-  border: none;
-  border-radius: 13px;
-
-  background: var(--green-light);
-  color: var(--green-dark);
-
-  font-size: 18px;
-
-  transition: 0.25s;
-}
-
-.calendar-nav:hover {
-  background: var(--green-dark);
-  color: white;
+.calendar-top button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--green);
+  background: white;
+  cursor: pointer;
 }
 
 .calendar-weekdays,
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  text-align: center;
+  gap: 7px;
 }
 
 .calendar-weekdays {
+  color: var(--green);
+  font-weight: bold;
   margin-bottom: 12px;
-  text-align: center;
-}
-
-.calendar-weekdays span {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--green-dark);
 }
 
 .calendar-days button {
-  min-height: 48px;
-
-  border: 1px solid #edf0e9;
-  border-radius: 12px;
-
-  background: white;
-  color: var(--text-dark);
-
-  font-size: 15px;
-
-  transition: 0.2s;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 9px;
+  background: #f4f6f2;
+  cursor: pointer;
+  color: var(--text);
 }
 
 .calendar-days button:hover {
-  border-color: var(--green-main);
-  background: var(--green-light);
+  background: #dce9df;
 }
 
 .calendar-days button.today {
-  background: var(--gold-light);
-  border-color: var(--gold);
-  color: var(--green-dark);
-  font-weight: 800;
+  background: var(--green);
+  color: white;
 }
 
 .calendar-days button.selected {
-  background: var(--green-dark);
-  color: white;
-  border-color: var(--green-dark);
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
 }
 
-.calendar-days button.empty-day {
+.calendar-days button.empty {
   visibility: hidden;
-  pointer-events: none;
-}
-
-.calendar-legend {
-  display: flex;
-  gap: 25px;
-  justify-content: center;
-
-  margin-top: 25px;
-
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.calendar-legend span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.calendar-legend i {
-  width: 13px;
-  height: 13px;
-  display: inline-block;
-  border-radius: 4px;
-}
-
-.legend-today {
-  background: var(--gold-light);
-  border: 1px solid var(--gold);
-}
-
-.legend-selected {
-  background: var(--green-dark);
 }
 
 .selected-date-info {
-  margin-top: 25px;
-  padding: 20px;
-
-  background: var(--green-light);
-  border-radius: 15px;
-
-  color: var(--green-dark);
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 15px;
+  color: var(--muted);
   text-align: center;
+  font-size: 13px;
 }
 
-/* =========================
-   ذکر روزانه
-========================= */
-
-.daily-prayer-section {
-  background: #eef4ed;
-}
+/* ذکر روز */
 
 .prayer-card {
-  position: relative;
-  overflow: hidden;
-
-  max-width: 850px;
-  margin: auto;
-
-  padding: 45px 30px;
-
-  background:
-    linear-gradient(135deg, #123c35, #1c624e);
-
-  color: white;
-
-  border-radius: 25px;
   text-align: center;
-
-  box-shadow: var(--shadow);
+  padding: 35px;
+  border-radius: 16px;
+  background: var(--green);
+  color: white;
 }
 
-.prayer-decoration {
-  position: absolute;
-  top: -30px;
-  right: -15px;
-
-  font-size: 160px;
-  color: rgba(255, 255, 255, 0.04);
-}
-
-.prayer-content {
-  position: relative;
-  z-index: 2;
-}
-
-.prayer-label {
-  color: var(--gold-light);
-  font-size: 14px;
-}
-
-.prayer-content h3 {
-  font-size: 24px;
-  margin-top: 10px;
+#prayer-day {
+  color: var(--gold);
 }
 
 .prayer-arabic {
-  margin-top: 25px;
-
-  color: #f0dfb0;
-  font-size: 30px;
-  font-weight: 700;
-
-  line-height: 2;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 32px;
+  margin: 15px 0;
+  color: #f1dfb6;
 }
 
-.prayer-meaning {
-  margin-top: 20px;
-  font-size: 16px;
-  color: #d6e7dc;
+#prayer-meaning {
+  color: #e0e9e3;
 }
 
-.prayer-bottom-symbol {
-  margin-top: 30px;
-  color: var(--gold);
-  font-size: 25px;
-}
+/* نگارخانه */
 
-/* =========================
-   گالری تصاویر
-========================= */
-
-.gallery-section {
-  background: var(--cream);
-}
-
-.gallery-grid {
+.gallery {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  gap: 20px;
 }
 
-.gallery-item {
+.gallery figure {
+  margin: 0;
   overflow: hidden;
+  border-radius: 14px;
   background: white;
-
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-
-  transition: transform 0.3s;
+  box-shadow: 0 7px 22px rgba(0,0,0,0.06);
 }
 
-.gallery-item:hover {
-  transform: translateY(-7px);
-}
-
-.gallery-item img {
+.gallery img {
   width: 100%;
-  height: 250px;
-
+  height: 230px;
   object-fit: cover;
-
+  display: block;
   transition: transform 0.5s;
 }
 
-.gallery-item:hover img {
-  transform: scale(1.05);
+.gallery figure:hover img {
+  transform: scale(1.06);
 }
 
-.gallery-item figcaption {
-  padding: 17px;
+.gallery figcaption {
   text-align: center;
-
-  color: var(--green-dark);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* =========================
-   کلیپ‌ساز
-========================= */
-
-.video-section {
-  background: #f1f5ef;
-}
-
-.video-card {
-  max-width: 950px;
-  margin: auto;
-
-  padding: 35px;
-
-  background: white;
-  border-radius: 25px;
-
-  box-shadow: var(--shadow);
-}
-
-.video-intro {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-
-  padding-bottom: 25px;
-  border-bottom: 1px solid #edf0e9;
-}
-
-.video-icon {
-  width: 70px;
-  height: 70px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: var(--green-dark);
-  color: var(--gold);
-
-  border-radius: 20px;
-  font-size: 35px;
-}
-
-.video-intro h3 {
-  color: var(--green-dark);
-  font-size: 21px;
-}
-
-.video-intro p {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin-top: 7px;
-}
-
-.video-controls {
-  padding: 30px 0;
-}
-
-.file-label {
-  display: inline-block;
-
-  padding: 13px 22px;
-
-  background: var(--green-dark);
-  color: white;
-
-  border-radius: 12px;
-
-  font-size: 14px;
-  font-weight: 700;
-
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.file-label:hover {
-  background: var(--green-main);
-}
-
-.file-label span {
-  color: var(--gold);
-  margin-left: 8px;
-}
-
-#music-file {
-  display: block;
-  margin-top: 15px;
-  max-width: 100%;
-}
-
-.music-name {
-  margin-top: 12px;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.duration-label {
-  display: block;
-  margin-top: 25px;
-  margin-bottom: 10px;
-
-  color: var(--green-dark);
-  font-weight: 700;
-}
-
-#video-duration {
-  width: 100%;
-  max-width: 250px;
-
   padding: 12px;
+  font-size: 13px;
+  color: var(--green);
+}
 
-  border: 1px solid #dfe7df;
-  border-radius: 12px;
+/* ساخت کلیپ */
 
+.video-maker-card {
+  max-width: 720px;
+  margin: auto;
   background: white;
-  color: var(--text-dark);
-
-  outline: none;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.04);
 }
 
-#video-duration:focus {
-  border-color: var(--green-main);
+.upload-row,
+.duration-row {
+  margin-bottom: 24px;
 }
 
-.generate-button {
+.upload-row label,
+.duration-row label {
+  display: block;
+  font-weight: bold;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+
+input[type="file"],
+select {
   display: block;
   width: 100%;
-  max-width: 300px;
-
-  margin-top: 25px;
-  padding: 15px;
-
-  border: none;
-  border-radius: 14px;
-
-  background: var(--gold);
-  color: var(--green-dark);
-
-  font-size: 16px;
-  font-weight: 800;
-
-  transition: 0.3s;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fafbf8;
 }
 
-.generate-button:hover {
-  transform: translateY(-3px);
-  background: #e1c47f;
+#music-name {
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.generate-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
+#music-preview {
+  width: 100%;
 }
 
-.generate-button span {
-  margin-left: 10px;
+.video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
 }
 
 .video-status {
-  margin-top: 18px;
-  font-size: 13px;
-  color: var(--green-main);
-}
-
-.video-preview {
-  margin-top: 20px;
-  padding-top: 25px;
-
-  border-top: 1px solid #edf0e9;
-}
-
-.video-preview h3 {
-  color: var(--green-dark);
-  margin-bottom: 20px;
-}
-
-#video-canvas,
-#video-preview {
-  width: 100%;
-  max-width: 100%;
-
-  display: block;
-
-  background: #14283f;
-  border-radius: 15px;
-}
-
-#video-preview {
-  margin-top: 20px;
-}
-
-.download-button {
-  display: inline-block;
-
-  margin-top: 20px;
-  padding: 13px 25px;
-
-  background: var(--green-dark);
-  color: white;
-
-  border-radius: 12px;
-  font-weight: 700;
-}
-
-.download-button:hover {
-  background: var(--green-main);
-}
-
-.video-note {
-  margin-top: 25px;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-/* =========================
-   پابرگ
-========================= */
-
-.site-footer {
-  padding: 55px 7% 30px;
-
-  background: var(--navy-dark);
-  color: white;
-
-  text-align: center;
-}
-
-.footer-symbol {
-  color: var(--gold);
-  font-size: 35px;
-}
-
-.site-footer h2 {
-  margin-top: 10px;
-  font-size: 25px;
-}
-
-.site-footer p {
-  margin-top: 10px;
-  color: #cbd6df;
+  padding: 15px;
+  background: #f2f6f1;
+  border-radius: 8px;
+  margin: 20px 0;
+  color: var(--green);
   font-size: 14px;
 }
 
-.footer-line {
-  width: 90px;
-  height: 2px;
-
-  margin: 25px auto;
-
-  background: var(--gold);
+.video-preview-wrap video {
+  width: 100%;
+  border-radius: 12px;
+  background: #111;
+  margin-top: 15px;
 }
 
-.footer-copy {
-  color: #aab8c5;
+.video-note {
+  margin-top: 20px;
   font-size: 12px;
+  color: var(--muted);
+  background: #faf7ed;
+  padding: 15px;
+  border-radius: 8px;
 }
 
-/* =========================
-   نمایش در تبلت
-========================= */
+.hidden {
+  display: none !important;
+}
 
-@media (max-width: 1000px) {
+/* پاورقی */
 
+footer {
+  background: var(--green);
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+  border-top: 3px solid var(--gold);
+}
+
+.footer-logo {
+  color: var(--gold);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+footer p {
+  color: #d9e3dd;
+}
+
+footer span {
+  font-size: 12px;
+  color: #b7c8be;
+}
+
+/* موبایل */
+
+@media (max-width: 850px) {
   .header-inner {
     flex-direction: column;
   }
 
-  .main-nav {
-    flex-wrap: wrap;
+  nav {
     justify-content: center;
   }
 
-  .hero-decoration {
-    opacity: 0.4;
-  }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-}
-
-/* =========================
-   نمایش در موبایل
-========================= */
-
-@media (max-width: 650px) {
-
-  section {
-    padding: 45px 5%;
-  }
-
-  .header-inner {
-    padding: 15px 5%;
-  }
-
-  .school-brand h1 {
-    font-size: 18px;
-  }
-
-  .main-nav {
-    gap: 12px 18px;
-  }
-
-  .main-nav a {
-    font-size: 12px;
-  }
-
-  .hero-section {
-    min-height: 380px;
-    padding: 60px 6%;
-  }
-
-  .hero-content h2 {
-    font-size: 30px;
-  }
-
-  .hero-content p {
-    font-size: 14px;
-  }
-
-  .hero-decoration {
-    position: absolute;
-    left: -100px;
-    opacity: 0.2;
-  }
-
-  .today-section {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-
-  .today-card {
-    padding: 20px;
-  }
-
-  .today-text p {
-    font-size: 22px;
-  }
-
-  .section-heading h2 {
-    font-size: 21px;
-  }
-
-  .section-heading p {
-    font-size: 12px;
-  }
-
-  .national-card {
+  .hero {
     flex-direction: column;
     text-align: center;
-    padding: 20px;
   }
 
-  .national-date-box {
+  .hero-clock {
     width: 100%;
   }
 
-  .calendar-card {
-    padding: 18px 12px;
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .calendar-header h3 {
-    font-size: 18px;
+  .today-card {
+    grid-template-columns: 1fr;
   }
 
-  .calendar-nav {
-    width: 38px;
-    height: 38px;
+  .today-date {
+    border-left: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding: 45px 15px;
   }
 
-  .calendar-weekdays,
-  .calendar-days {
-    gap: 4px;
+  .gallery img {
+    height: 160px;
   }
 
-  .calendar-weekdays span {
-    font-size: 10px;
-  }
-
-  .calendar-days button {
-    min-height: 38px;
-    font-size: 12px;
-    border-radius: 8px;
-  }
-
-  .calendar-legend {
-    gap: 12px;
-    font-size: 10px;
-  }
-
-  .prayer-card {
-    padding: 35px 20px;
+  .video-maker-card {
+    padding: 20px;
   }
 
   .prayer-arabic {
-    font-size: 23px;
-  }
-
-  .prayer-meaning {
-    font-size: 13px;
-  }
-
-  .gallery-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .gallery-item img {
-    height: 170px;
-  }
-
-  .gallery-item figcaption {
-    padding: 12px 5px;
-    font-size: 11px;
-  }
-
-  .video-card {
-    padding: 22px 15px;
-  }
-
-  .video-intro {
-    align-items: flex-start;
-  }
-
-  .video-icon {
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
     font-size: 25px;
   }
-
-  .video-intro h3 {
-    font-size: 17px;
-  }
-
-  .video-intro p {
-    font-size: 12px;
-  }
-
-  .intro-content h1 {
-    font-size: 30px;
-  }
-
-  .intro-content p {
-    font-size: 14px;
-  }
-
-}
-
-/* =========================
-   کاهش حرکت برای کاربران حساس
-========================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-
 }
