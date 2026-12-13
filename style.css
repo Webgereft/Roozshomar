@@ -226,7 +226,6 @@ main {
     color: var(--white);
     font-family: inherit;
     cursor: pointer;
-    box-shadow: none;
     transition: .25s;
     position: relative;
 }
@@ -272,37 +271,6 @@ main {
     border-radius: 15px;
     color: var(--gold);
     text-align: center;
-    line-height: 2;
-}
-
-.events-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 17px;
-}
-
-.event {
-    background: linear-gradient(145deg, #142d3b, #0c202c);
-    padding: 22px;
-    border-radius: 17px;
-    border: 1px solid var(--border);
-    transition: .3s;
-}
-
-.event:hover {
-    transform: translateY(-5px);
-    border-color: var(--green-light);
-}
-
-.event h3 {
-    color: var(--white);
-    font-size: 17px;
-    margin-bottom: 12px;
-}
-
-.event p {
-    color: var(--muted);
-    font-size: 14px;
     line-height: 2;
 }
 
@@ -368,14 +336,14 @@ main {
     margin-top: 20px;
 }
 
+.video-section {
+    text-align: center;
+}
+
 .video-description {
     color: var(--muted);
     line-height: 2;
     margin-bottom: 25px;
-}
-
-.video-section {
-    text-align: center;
 }
 
 button {
@@ -388,6 +356,8 @@ button {
 }
 
 .main-btn {
+    display: block;
+    margin: 20px auto 0;
     padding: 16px 30px;
     font-size: 16px;
     color: #061712;
@@ -415,6 +385,63 @@ button {
 
 .secondary-btn:hover {
     background: var(--green);
+}
+
+.music-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px 20px;
+    border: 2px dashed rgba(200,169,106,.5);
+    border-radius: 18px;
+    background: rgba(7,19,29,.6);
+    cursor: pointer;
+    transition: .3s;
+}
+
+.music-upload:hover {
+    border-color: var(--green-light);
+    background: rgba(46,139,112,.12);
+}
+
+.upload-icon {
+    color: var(--gold);
+    font-size: 45px;
+}
+
+.music-upload span:nth-child(2) {
+    color: var(--green-light);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.music-upload small {
+    color: var(--muted);
+    text-align: center;
+}
+
+.music-name {
+    color: var(--gold);
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+}
+
+.duration-label {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.duration-select {
+    width: min(300px, 100%);
+    padding: 12px;
+    border-radius: 12px;
+    background: #102531;
+    color: var(--white);
+    border: 1px solid var(--border);
+    font-family: inherit;
 }
 
 .video-status {
