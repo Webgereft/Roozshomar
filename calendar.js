@@ -70,26 +70,7 @@ function getMonthStart(offset) {
         now.getUTCDate()
     );
 
-    const currentParts = getPersianParts(target);
-
-    target.setUTCDate(target.getUTCDate() + offset * 30);
-
-    let attempts = 0;
-
-    while (attempts < 24) {
-        const parts = getPersianParts(target);
-
-        if (
-            offset === 0 ||
-            parts.year !== currentParts.year ||
-            parts.month !== currentParts.month
-        ) {
-            break;
-        }
-
-        target.setUTCDate(target.getUTCDate() + (offset > 0 ? 1 : -1));
-        attempts++;
-    }
+    target.setUTCDate(target.getUTCDate() + offset * 31);
 
     let start = new Date(target);
 
@@ -191,7 +172,7 @@ function renderCalendar() {
                 selectedDateInfo.textContent =
                     formattedDate + " | " +
                     event.title +
-                    (event.holiday ? " | تعطیل رسمی" : " | مناسبت ملی");
+                    (event.holiday ? " | تعطیل رسمی" : " | مناسبت تقویم");
             } else {
                 const weekday = new Intl.DateTimeFormat("fa-IR", {
                     timeZone: "Asia/Tehran",
@@ -202,7 +183,7 @@ function renderCalendar() {
                     formattedDate + " | " +
                     (weekday === "جمعه"
                         ? "تعطیل هفتگی"
-                        : "روز عادی؛ مناسبت ثبت‌شده‌ای در فهرست نیست");
+                        : "مناسبت ثبت‌شده‌ای در فهرست این سایت نیست");
             }
         });
 
