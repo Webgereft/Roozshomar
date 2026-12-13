@@ -6,15 +6,14 @@ const calendarDays = document.getElementById("calendar-days");
 const selectedDateInfo = document.getElementById("selected-date-info");
 
 let monthOffset = 0;
-let selectedDayButton = null;
 
-const persianFormatter = new Intl.DateTimeFormat(
-    "fa-IR-u-ca-persian",
+const tehranFormatter = new Intl.DateTimeFormat(
+    "en-US-u-ca-persian",
     {
+        timeZone: "Asia/Tehran",
         year: "numeric",
-        month: "long",
-        day: "numeric",
-        timeZone: "Asia/Tehran"
+        month: "numeric",
+        day: "numeric"
     }
 );
 
@@ -27,36 +26,20 @@ const weekdayFormatter = new Intl.DateTimeFormat(
 );
 
 function getPersianParts(date) {
-    const parts = persianFormatter.formatToParts(date);
+    const parts = tehranFormatter.formatToParts(date);
     const result = {};
 
     parts.forEach(part => {
         if (part.type !== "literal") {
-            result[part.type] = part.value;
+            result[part.type] = Number(part.value);
         }
     });
 
     return result;
 }
 
-function persianDay(date) {
-    return Number(
-        getPersianParts(date).day.replace(/[^\d]/g, "")
-    );
-}
-
-function persianYear(date) {
-    return Number(
-        getPersianParts(date).year.replace(/[^\d]/g, "")
-    );
-}
-
-function persianMonth(date) {
-    return getPersianParts(date).month;
-}
-
 function getWeekdayIndex(date) {
-    const names = {
+    const weekdays = {
         Sat: 0,
         Sun: 1,
         Mon: 2,
@@ -66,11 +49,17 @@ function getWeekdayIndex(date) {
         Fri: 6
     };
 
-    return names[weekdayFormatter.format(date)] ?? 0;
+    return weekdays[weekdayFormatter.format(date)] ?? 0;
 }
 
-// پیدا کردن تاریخ تقریبی ماه هدف
-function getTargetDate(offset) {
+function samePersianMonth(a, b) {
+    const p1 = getPersianParts(a);
+    const p2 = getPersianParts(b);
+
+    return p1.year === p2.year && p1.month === p2.month;
+}
+
+function getMonthStart(offset) {
     const now = new Date();
 
     const target = new Date(
@@ -82,35 +71,25 @@ function getTargetDate(offset) {
         )
     );
 
-    target.setUTCDate(target.getUTCDate() + offset * 32);
+    target.setUTCDate(target.getUTCDate() + offset * 30);
 
-    return target;
-}
+    let start = new Date(target);
 
-// پیدا کردن روز اول ماه شمسی هدف
-function getMonthStart(offset) {
-    const target = getTargetDate(offset);
-
-    let date = new Date(target);
-
-    while (true) {
-        const previous = new Date(date);
+    // حرکت به عقب تا روز اول ماه شمسی
+    for (let i = 0; i < 32; i++) {
+        const previous = new Date(start);
         previous.setUTCDate(previous.getUTCDate() - 1);
 
-        if (
-            persianMonth(previous) !== persianMonth(target) ||
-            persianYear(previous) !== persianYear(target)
-        ) {
+        if (!samePersianMonth(previous, target)) {
             break;
         }
 
-        date = previous;
+        start = previous;
     }
 
-    return date;
+    return start;
 }
 
-// بررسی مناسبت در یک تاریخ
 function findEventForDate(date) {
     if (!Array.isArray(window.events)) return null;
 
@@ -124,20 +103,21 @@ function findEventForDate(date) {
     return window.events.find(event => event.date === selected) || null;
 }
 
-// نمایش تقویم
 function renderCalendar() {
     calendarDays.innerHTML = "";
-    selectedDayButton = null;
 
     const start = getMonthStart(monthOffset);
-    const year = persianYear(start);
-    const month = persianMonth(start);
+    const parts = getPersianParts(start);
 
-    calendarTitle.textContent = month + " " + year;
+    calendarTitle.textContent =
+        new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+            timeZone: "Asia/Tehran",
+            year: "numeric",
+            month: "long"
+        }).format(start);
 
     const weekdayOffset = getWeekdayIndex(start);
 
-    // خانه‌های خالی ابتدای ماه
     for (let i = 0; i < weekdayOffset; i++) {
         const empty = document.createElement("div");
         empty.className = "calendar-day empty";
@@ -146,53 +126,51 @@ function renderCalendar() {
 
     const date = new Date(start);
 
-    while (
-        persianMonth(date) === month &&
-        persianYear(date) === year
-    ) {
-        const dayNumber = persianDay(date);
+    for (let day = 1; day <= 31; day++) {
+        const currentParts = getPersianParts(date);
+
+        if (
+            currentParts.year !== parts.year ||
+            currentParts.month !== parts.month
+        ) {
+            break;
+        }
 
         const button = document.createElement("button");
         button.className = "calendar-day";
-        button.textContent = dayNumber.toLocaleString("fa-IR");
+        button.textContent = currentParts.day.toLocaleString("fa-IR");
 
-        const currentDate = new Date(date);
-
-        // مشخص کردن امروز
-        const today = new Date();
+        const todayParts = getPersianParts(new Date());
 
         if (
-            persianDay(currentDate) === persianDay(today) &&
-            persianMonth(currentDate) === persianMonth(today) &&
-            persianYear(currentDate) === persianYear(today)
+            currentParts.year === todayParts.year &&
+            currentParts.month === todayParts.month &&
+            currentParts.day === todayParts.day
         ) {
             button.classList.add("today");
         }
 
-        // مناسبت روز
-        const event = findEventForDate(currentDate);
+        const event = findEventForDate(date);
 
         if (event) {
             button.classList.add("has-event");
             button.title = event.title;
         }
 
+        const selectedDate = new Date(date);
+
         button.addEventListener("click", () => {
             document.querySelectorAll(".calendar-day.selected")
-                .forEach(element => {
-                    element.classList.remove("selected");
-                });
+                .forEach(element => element.classList.remove("selected"));
 
             button.classList.add("selected");
-            selectedDayButton = button;
 
-            const formatted = new Intl.DateTimeFormat("fa-IR", {
-                timeZone: "Asia/Tehran",
+            const formatted = window.persianDate(selectedDate, {
                 weekday: "long",
                 year: "numeric",
                 month: "long",
                 day: "numeric"
-            }).format(currentDate);
+            });
 
             if (event) {
                 selectedDateInfo.textContent =
