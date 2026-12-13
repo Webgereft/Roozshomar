@@ -1,6 +1,7 @@
 
 "use strict";
 
+// تاریخ شمسی با منطقه زمانی تهران
 window.persianDate = function(date = new Date(), options = {}) {
     return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
         timeZone: "Asia/Tehran",
@@ -8,6 +9,7 @@ window.persianDate = function(date = new Date(), options = {}) {
     }).format(date);
 };
 
+// اجزای تاریخ شمسی
 window.persianParts = function(date = new Date()) {
     const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
         timeZone: "Asia/Tehran",
@@ -27,24 +29,24 @@ window.persianParts = function(date = new Date()) {
     return result;
 };
 
-const $ = id => document.getElementById(id);
-
-// ساعت تهران
+// ساعت زنده
 function updateClock() {
-    $("clock").textContent = new Intl.DateTimeFormat("fa-IR", {
-        timeZone: "Asia/Tehran",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-    }).format(new Date());
+    document.getElementById("clock").textContent =
+        new Intl.DateTimeFormat("fa-IR", {
+            timeZone: "Asia/Tehran",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        }).format(new Date());
 
-    $("date").textContent = window.persianDate(new Date(), {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
+    document.getElementById("date").textContent =
+        window.persianDate(new Date(), {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
 }
 
 updateClock();
@@ -99,318 +101,147 @@ function showDailyPrayer() {
 
     if (!prayer) return;
 
-    $("prayer-day").textContent = "ذکر روز " + prayer.day;
-    $("prayer-arabic").textContent = prayer.arabic;
-    $("prayer-meaning").textContent = prayer.meaning;
+    document.getElementById("prayer-day").textContent =
+        "ذکر روز " + prayer.day;
+
+    document.getElementById("prayer-arabic").textContent =
+        prayer.arabic;
+
+    document.getElementById("prayer-meaning").textContent =
+        prayer.meaning;
 }
 
 showDailyPrayer();
 
-// مناسبت‌های مهم تقویم رسمی ۱۴۰۵
-// کلیدها به صورت ماه-روز شمسی هستند.
-// این فهرست گزیده‌ای از مناسبت‌هاست و همه مناسبت‌های رسمی را شامل نمی‌شود.
+// فهرست گزیده مناسبت‌ها
+// کلید هر مناسبت به صورت ماه-روز شمسی است.
+// این فهرست همه مناسبت‌های رسمی و قمری را پوشش نمی‌دهد.
 
 window.nationalEvents = {
-    "1-1": {
-        title: "عید نوروز و عید سعید فطر",
-        holiday: true
-    },
-    "1-2": {
-        title: "عید نوروز",
-        holiday: true
-    },
-    "1-3": {
-        title: "عید نوروز",
-        holiday: true
-    },
-    "1-4": {
-        title: "عید نوروز",
-        holiday: true
-    },
-    "1-6": {
-        title: "زادروز زرتشت پیامبر",
-        holiday: false
-    },
-    "1-7": {
-        title: "روز هنرهای نمایشی",
-        holiday: false
-    },
-    "1-12": {
-        title: "روز جمهوری اسلامی ایران",
-        holiday: true
-    },
-    "1-13": {
-        title: "روز طبیعت",
-        holiday: true
-    },
-    "1-17": {
-        title: "روز فرهنگ پهلوانی و ورزش زورخانه‌ای",
-        holiday: false
-    },
-    "1-18": {
-        title: "روز سلامتی",
-        holiday: false
-    },
-    "1-20": {
-        title: "روز ملی فناوری هسته‌ای و روز هنر انقلاب اسلامی",
-        holiday: false
-    },
-    "1-25": {
-        title: "شهادت امام جعفر صادق (ع) و روز بزرگداشت عطار نیشابوری",
-        holiday: true
-    },
-    "1-29": {
-        title: "روز ارتش جمهوری اسلامی ایران",
-        holiday: false
-    },
-    "1-30": {
-        title: "ولادت حضرت معصومه (س) و روز دختران",
-        holiday: false
-    },
-    "2-1": {
-        title: "روز بزرگداشت سعدی و روز نثر فارسی",
-        holiday: false
-    },
-    "2-3": {
-        title: "روز بزرگداشت شیخ بهایی و روز معمار",
-        holiday: false
-    },
-    "2-9": {
-        title: "ولادت امام رضا (ع) و روز شوراها",
-        holiday: false
-    },
-    "2-10": {
-        title: "روز ملی خلیج فارس",
-        holiday: false
-    },
-    "2-12": {
-        title: "روز معلم",
-        holiday: false
-    },
-    "2-25": {
-        title: "روز پاسداشت زبان فارسی و بزرگداشت فردوسی",
-        holiday: false
-    },
-    "2-28": {
-        title: "روز ازدواج و بزرگداشت حکیم عمر خیام",
-        holiday: false
-    },
-    "3-3": {
-        title: "فتح خرمشهر و روز مقاومت، ایثار و پیروزی",
-        holiday: false
-    },
-    "3-5": {
-        title: "روز عرفه",
-        holiday: false
-    },
-    "3-6": {
-        title: "عید سعید قربان",
-        holiday: true
-    },
-    "3-14": {
-        title: "عید غدیر خم و رحلت امام خمینی (ره)",
-        holiday: true
-    },
-    "3-15": {
-        title: "قیام ۱۵ خرداد",
-        holiday: true
-    },
-    "3-20": {
-        title: "روز صنایع دستی و روز ملی فرش",
-        holiday: false
-    },
-    "3-23": {
-        title: "روز شهدای اقتدار و اتحاد ملی ایران",
-        holiday: false
-    },
-    "4-3": {
-        title: "تاسوعای حسینی",
-        holiday: true
-    },
-    "4-4": {
-        title: "عاشورای حسینی",
-        holiday: true
-    },
-    "4-7": {
-        title: "روز تبلیغ و اطلاع‌رسانی دینی و روز اصناف",
-        holiday: false
-    },
-    "4-14": {
-        title: "روز قلم",
-        holiday: false
-    },
-    "4-21": {
-        title: "شهادت امام سجاد (ع)",
-        holiday: false
-    },
-    "5-5": {
-        title: "روز بزرگداشت شیخ اشراق",
-        holiday: false
-    },
-    "5-8": {
-        title: "روز بزرگداشت شیخ شهاب‌الدین سهروردی",
-        holiday: false
-    },
-    "5-14": {
-        title: "روز خبرنگار",
-        holiday: false
-    },
-    "5-28": {
-        title: "روز بزرگداشت ملاصدرا",
-        holiday: false
-    },
-    "6-8": {
-        title: "میلاد پیامبر اکرم (ص) و امام جعفر صادق (ع)",
-        holiday: true
-    },
-    "6-17": {
-        title: "قیام ۱۷ شهریور",
-        holiday: false
-    },
-    "6-31": {
-        title: "آغاز هفته دفاع مقدس",
-        holiday: false
-    },
-    "7-13": {
-        title: "روز نیروی انتظامی",
-        holiday: false
-    },
-    "7-20": {
-        title: "روز بزرگداشت حافظ",
-        holiday: false
-    },
-    "8-13": {
-        title: "روز دانش‌آموز",
-        holiday: false
-    },
-    "8-22": {
-        title: "شهادت حضرت فاطمه زهرا (س)",
-        holiday: true
-    },
-    "9-5": {
-        title: "روز بسیج مستضعفان",
-        holiday: false
-    },
-    "9-7": {
-        title: "روز نیروی دریایی",
-        holiday: false
-    },
-    "9-9": {
-        title: "ولادت حضرت فاطمه زهرا (س) و روز زن و مادر",
-        holiday: false
-    },
-    "9-10": {
-        title: "روز مجلس",
-        holiday: false
-    },
-    "9-12": {
-        title: "روز تصویب قانون اساسی",
-        holiday: false
-    },
-    "9-16": {
-        title: "روز دانشجو",
-        holiday: false
-    },
-    "9-30": {
-        title: "شب یلدا",
-        holiday: false
-    },
-    "10-2": {
-        title: "ولادت امام علی (ع) و روز پدر",
-        holiday: true
-    },
-    "10-16": {
-        title: "مبعث پیامبر اکرم (ص)",
-        holiday: true
-    },
-    "11-4": {
-        title: "ولادت حضرت مهدی (عج) و جشن نیمه شعبان",
-        holiday: true
-    },
-    "11-12": {
-        title: "بازگشت امام خمینی به ایران و آغاز دهه فجر",
-        holiday: false
-    },
-    "11-19": {
-        title: "روز نیروی هوایی",
-        holiday: false
-    },
-    "11-22": {
-        title: "پیروزی انقلاب اسلامی ایران",
-        holiday: true
-    },
-    "12-9": {
-        title: "شهادت امام علی (ع)",
-        holiday: true
-    },
-    "12-15": {
-        title: "روز درختکاری",
-        holiday: false
-    },
-    "12-19": {
-        title: "عید سعید فطر",
-        holiday: true
-    },
-    "12-20": {
-        title: "تعطیل عید سعید فطر",
-        holiday: true
-    },
-    "12-29": {
-        title: "روز ملی شدن صنعت نفت ایران",
-        holiday: true
-    }
+    "1-1": { title: "عید نوروز", holiday: true },
+    "1-2": { title: "عید نوروز", holiday: true },
+    "1-3": { title: "عید نوروز", holiday: true },
+    "1-4": { title: "عید نوروز", holiday: true },
+    "1-6": { title: "زادروز زرتشت پیامبر", holiday: false },
+    "1-7": { title: "روز هنرهای نمایشی", holiday: false },
+    "1-12": { title: "روز جمهوری اسلامی ایران", holiday: true },
+    "1-13": { title: "روز طبیعت", holiday: true },
+    "1-17": { title: "روز فرهنگ پهلوانی و ورزش زورخانه‌ای", holiday: false },
+    "1-18": { title: "روز سلامتی", holiday: false },
+    "1-20": { title: "روز ملی فناوری هسته‌ای", holiday: false },
+    "1-25": { title: "روز بزرگداشت عطار نیشابوری", holiday: false },
+    "1-29": { title: "روز ارتش جمهوری اسلامی ایران", holiday: false },
+    "1-30": { title: "روز ولادت حضرت معصومه (س)", holiday: false },
+
+    "2-1": { title: "روز بزرگداشت سعدی", holiday: false },
+    "2-3": { title: "روز بزرگداشت شیخ بهایی و روز معمار", holiday: false },
+    "2-9": { title: "ولادت امام رضا (ع)", holiday: false },
+    "2-10": { title: "روز ملی خلیج فارس", holiday: false },
+    "2-12": { title: "روز معلم", holiday: false },
+    "2-25": { title: "روز بزرگداشت فردوسی", holiday: false },
+    "2-28": { title: "روز بزرگداشت حکیم عمر خیام", holiday: false },
+
+    "3-3": { title: "فتح خرمشهر و روز مقاومت، ایثار و پیروزی", holiday: false },
+    "3-6": { title: "عید سعید قربان", holiday: true },
+    "3-14": { title: "عید غدیر خم", holiday: true },
+    "3-15": { title: "قیام ۱۵ خرداد", holiday: true },
+    "3-20": { title: "روز صنایع دستی", holiday: false },
+
+    "4-3": { title: "تاسوعای حسینی", holiday: true },
+    "4-4": { title: "عاشورای حسینی", holiday: true },
+    "4-7": { title: "روز تبلیغ و اطلاع‌رسانی دینی", holiday: false },
+    "4-14": { title: "روز قلم", holiday: false },
+    "4-21": { title: "شهادت امام سجاد (ع)", holiday: false },
+
+    "5-5": { title: "روز بزرگداشت شیخ اشراق", holiday: false },
+    "5-14": { title: "روز خبرنگار", holiday: false },
+    "5-28": { title: "روز بزرگداشت ملاصدرا", holiday: false },
+
+    "6-17": { title: "قیام ۱۷ شهریور", holiday: false },
+    "6-31": { title: "آغاز هفته دفاع مقدس", holiday: false },
+
+    "7-13": { title: "روز نیروی انتظامی", holiday: false },
+    "7-20": { title: "روز بزرگداشت حافظ", holiday: false },
+
+    "8-13": { title: "روز دانش‌آموز", holiday: false },
+    "8-22": { title: "روز شهادت حضرت فاطمه زهرا (س)", holiday: true },
+
+    "9-5": { title: "روز بسیج مستضعفان", holiday: false },
+    "9-7": { title: "روز نیروی دریایی", holiday: false },
+    "9-9": { title: "روز ولادت حضرت فاطمه زهرا (س)", holiday: false },
+    "9-10": { title: "روز مجلس", holiday: false },
+    "9-12": { title: "روز تصویب قانون اساسی", holiday: false },
+    "9-16": { title: "روز دانشجو", holiday: false },
+    "9-30": { title: "شب یلدا", holiday: false },
+
+    "10-2": { title: "ولادت امام علی (ع) و روز پدر", holiday: true },
+    "10-16": { title: "مبعث پیامبر اکرم (ص)", holiday: true },
+
+    "11-4": { title: "ولادت حضرت مهدی (عج)", holiday: true },
+    "11-12": { title: "بازگشت امام خمینی به ایران و آغاز دهه فجر", holiday: false },
+    "11-19": { title: "روز نیروی هوایی", holiday: false },
+    "11-22": { title: "پیروزی انقلاب اسلامی ایران", holiday: true },
+
+    "12-9": { title: "شهادت امام علی (ع)", holiday: true },
+    "12-15": { title: "روز درختکاری", holiday: false },
+    "12-29": { title: "روز ملی شدن صنعت نفت ایران", holiday: true }
 };
 
-// نمایش عنوان روز جاری
+// نمایش مناسبت امروز
 function showNationalToday() {
-    const today = new Date();
-    const parts = window.persianParts(today);
-    const key = parts.month + "-" + parts.day;
+    const title = document.getElementById("national-today");
+    const dateText = document.getElementById("national-date");
+    const status = document.getElementById("national-status");
 
-    const event = window.nationalEvents[key];
+    try {
+        const now = new Date();
+        const parts = window.persianParts(now);
+        const key = `${parts.month}-${parts.day}`;
+        const event = window.nationalEvents[key];
 
-    const weekday = new Intl.DateTimeFormat("fa-IR", {
-        timeZone: "Asia/Tehran",
-        weekday: "long"
-    }).format(today);
-
-    $("national-date").textContent =
-        window.persianDate(today, {
+        dateText.textContent = window.persianDate(now, {
+            weekday: "long",
             year: "numeric",
             month: "long",
             day: "numeric"
         });
 
-    if (event) {
-        $("national-today").textContent = event.title;
-
-        $("national-status").textContent =
-            event.holiday
+        if (event) {
+            title.textContent = event.title;
+            status.textContent = event.holiday
                 ? "تعطیل رسمی"
                 : "مناسبت تقویم ملی";
-    } else {
-        $("national-today").textContent =
-            weekday === "جمعه"
+        } else {
+            const weekday = new Intl.DateTimeFormat("fa-IR", {
+                timeZone: "Asia/Tehran",
+                weekday: "long"
+            }).format(now);
+
+            title.textContent = weekday === "جمعه"
                 ? "جمعه؛ تعطیل هفتگی"
                 : "روز عادی در تقویم ملی";
 
-        $("national-status").textContent =
-            weekday === "جمعه"
-                ? "تعطیل هفتگی"
-                : "مناسبت ثبت‌شده‌ای در فهرست این سایت وجود ندارد.";
+            status.textContent =
+                "مناسبت ثبت‌شده‌ای در فهرست این سایت وجود ندارد.";
+        }
+
+    } catch (error) {
+        console.error("خطا در تقویم ملی:", error);
+        title.textContent = "خطا در دریافت اطلاعات امروز";
+        status.textContent = "لطفاً فایل script.js را بررسی کنید.";
     }
 }
 
 showNationalToday();
 
-// ===================================
-// ساخت کلیپ با موسیقی
-// ===================================
+// =================================
+// ساخت کلیپ با موسیقی انتخابی
+// =================================
 
-const musicInput = $("music-file");
-const musicName = $("music-name");
-const videoButton = $("generate-video");
-const videoStatus = $("video-status");
+const musicInput = document.getElementById("music-file");
+const musicName = document.getElementById("music-name");
+const videoButton = document.getElementById("generate-video");
+const videoStatus = document.getElementById("video-status");
 
 let selectedMusic = null;
 
@@ -419,22 +250,18 @@ musicInput.addEventListener("change", () => {
 
     selectedMusic = musicInput.files[0];
 
-    musicName.textContent =
-        "🎵 آهنگ انتخاب‌شده: " + selectedMusic.name;
-
-    videoStatus.textContent =
-        "آهنگ آماده ساخت کلیپ است.";
+    musicName.textContent = "🎵 آهنگ انتخاب‌شده: " + selectedMusic.name;
+    videoStatus.textContent = "آهنگ آماده ساخت کلیپ است.";
 });
 
 videoButton.addEventListener("click", createMusicVideo);
 
 async function createMusicVideo() {
-    const canvas = $("video-canvas");
+    const canvas = document.getElementById("video-canvas");
     const ctx = canvas.getContext("2d");
 
     if (!selectedMusic) {
-        videoStatus.textContent =
-            "ابتدا یک آهنگ از گوشی انتخاب کن.";
+        videoStatus.textContent = "ابتدا یک آهنگ از گوشی انتخاب کن.";
         return;
     }
 
@@ -446,14 +273,9 @@ async function createMusicVideo() {
 
     videoButton.disabled = true;
 
-    const duration = Number($("video-duration").value) || 10;
+    const duration = Number(document.getElementById("video-duration").value);
     const musicURL = URL.createObjectURL(selectedMusic);
     const audio = new Audio(musicURL);
-
-    audio.preload = "auto";
-
-    videoStatus.textContent =
-        "در حال آماده‌سازی آهنگ و کلیپ...";
 
     try {
         await new Promise((resolve, reject) => {
@@ -462,11 +284,10 @@ async function createMusicVideo() {
             audio.load();
         });
 
-        const captureAudio =
-            audio.captureStream || audio.mozCaptureStream;
+        const captureAudio = audio.captureStream || audio.mozCaptureStream;
 
         if (!captureAudio) {
-            throw new Error("Audio capture is not supported");
+            throw new Error("Audio capture not supported");
         }
 
         const audioStream = captureAudio.call(audio);
@@ -491,11 +312,6 @@ async function createMusicVideo() {
             if (event.data.size > 0) chunks.push(event.data);
         };
 
-        recorder.onerror = () => {
-            videoStatus.textContent = "در ضبط کلیپ خطایی رخ داد.";
-            videoButton.disabled = false;
-        };
-
         recorder.onstop = () => {
             const blob = new Blob(chunks, { type: "video/webm" });
             const downloadURL = URL.createObjectURL(blob);
@@ -511,7 +327,6 @@ async function createMusicVideo() {
             setTimeout(() => URL.revokeObjectURL(downloadURL), 60000);
 
             audio.pause();
-            audio.src = "";
             URL.revokeObjectURL(musicURL);
 
             videoStream.getTracks().forEach(track => track.stop());
@@ -519,6 +334,11 @@ async function createMusicVideo() {
 
             videoButton.disabled = false;
             videoStatus.textContent = "کلیپ ساخته شد و دانلود آن آغاز شد.";
+        };
+
+        recorder.onerror = () => {
+            videoButton.disabled = false;
+            videoStatus.textContent = "در ضبط کلیپ خطایی رخ داد.";
         };
 
         const width = canvas.width;
@@ -613,7 +433,9 @@ async function createMusicVideo() {
         }
 
         recorder.start();
+
         await audio.play();
+
         requestAnimationFrame(drawFrame);
 
         setTimeout(() => {
@@ -622,14 +444,13 @@ async function createMusicVideo() {
             }
         }, duration * 1000);
 
-        videoStatus.textContent =
-            "کلیپ همراه موسیقی در حال ساخته شدن است.";
+        videoStatus.textContent = "کلیپ همراه موسیقی در حال ساخته شدن است.";
 
     } catch (error) {
         console.error(error);
 
         videoStatus.textContent =
-            "ساخت کلیپ ممکن نشد. مرورگر Chrome یا Edge را امتحان کن.";
+            "ساخت کلیپ ممکن نشد. مرورگر Chrome را امتحان کن.";
 
         videoButton.disabled = false;
         audio.pause();
