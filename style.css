@@ -107,7 +107,7 @@ main {
     backdrop-filter: blur(14px);
     box-shadow: 0 15px 40px rgba(0,0,0,.18);
     animation: fadeUp .8s ease both;
-    transition: border-color .3s, transform .3s;
+    transition: border-color .3s;
 }
 
 .card:hover {
@@ -148,7 +148,6 @@ main {
     color: var(--gold);
     letter-spacing: 3px;
     margin-top: 10px;
-    text-shadow: 0 0 30px rgba(200,169,106,.2);
 }
 
 #date {
@@ -157,14 +156,19 @@ main {
     font-size: 18px;
 }
 
-.next-event-title {
+#national-today {
     color: var(--white);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     font-size: 20px;
     line-height: 2;
 }
 
-.national-status {
+#national-date {
+    color: var(--gold);
+    line-height: 2;
+}
+
+#national-status {
     color: var(--green-light);
     text-align: center;
     margin-top: 12px;
