@@ -1,99 +1,186 @@
 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b18">
-  <title>تقویم ایران | روزشمار ملی</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>تقویم و مناسبت‌های مدرسه ولایت</title>
+
+    <meta name="description" content="تقویم شمسی، مناسبت‌ها، ساعت زنده و ذکر روزانه در سایت مدرسه ولایت">
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <div class="stars"></div>
 
-  <header>
-    <div class="logo">✦ تقویم ایران</div>
-    <span class="live"><i></i> ساعت زنده ایران</span>
-  </header>
+    <!-- سربرگ سایت -->
+    <header>
+        <h1>تقویم و مناسبت‌های مدرسه ولایت</h1>
+        <p>تقویم روزانه، مناسبت‌ها و یاد خدا</p>
+    </header>
 
-  <main>
-    <section class="hero">
-      <p class="subtitle">IRANIAN NATIONAL CALENDAR</p>
+    <main>
 
-      <h1>زمان در جریان است</h1>
+        <!-- تاریخ و ساعت -->
+        <section class="card datetime">
 
-      <div id="date" class="date">در حال بارگذاری...</div>
+            <h2>امروز</h2>
 
-      <div id="clock" class="clock">00:00:00</div>
+            <div id="clock">
+                00:00:00
+            </div>
 
-      <div id="gregorian" class="gregorian"></div>
+            <p id="date">
+                در حال دریافت تاریخ...
+            </p>
 
-      <div class="line"></div>
+        </section>
 
-      <p class="description">
-        امروز را زندگی کن، فردا را به انتظار بنشین
-      </p>
-    </section>
+        <!-- شمارش معکوس -->
+        <section class="card">
 
-    <section class="countdown-card">
-      <p class="subtitle">NEXT EVENT</p>
-      <h2 id="event-title">رویداد بعدی</h2>
-      <p id="event-description"></p>
+            <h2>⏳ شمارش معکوس تا مناسبت بعدی</h2>
 
-      <div class="timer">
-        <div>
-          <strong id="days">00</strong>
-          <span>روز</span>
-        </div>
+            <h3 id="next-event-name">
+                در حال بارگذاری مناسبت...
+            </h3>
 
-        <div>
-          <strong id="hours">00</strong>
-          <span>ساعت</span>
-        </div>
+            <div class="countdown">
 
-        <div>
-          <strong id="minutes">00</strong>
-          <span>دقیقه</span>
-        </div>
+                <div>
+                    <span id="days">00</span>
+                    <small>روز</small>
+                </div>
 
-        <div>
-          <strong id="seconds">00</strong>
-          <span>ثانیه</span>
-        </div>
-      </div>
-    </section>
+                <div>
+                    <span id="hours">00</span>
+                    <small>ساعت</small>
+                </div>
 
-    <section class="events-section">
-      <div class="section-title">
-        <div>
-          <p class="subtitle">CALENDAR</p>
-          <h2>مناسبت‌ها</h2>
-        </div>
-        <span class="event-count" id="event-count">۰ رویداد</span>
-      </div>
+                <div>
+                    <span id="minutes">00</span>
+                    <small>دقیقه</small>
+                </div>
 
-      <div id="events" class="events-list"></div>
-    </section>
+                <div>
+                    <span id="seconds">00</span>
+                    <small>ثانیه</small>
+                </div>
 
-    <section class="video-section">
-      <p class="subtitle">CINEMATIC COUNTDOWN</p>
-      <h2>زمان را به تصویر بکش</h2>
-      <p>یک کلیپ متحرک ۱۰ ثانیه‌ای از روزشمار بساز.</p>
+            </div>
 
-      <button id="video-btn" class="video-btn">
-        ✦ ساخت کلیپ ۱۰ ثانیه‌ای
-      </button>
+        </section>
 
-      <p id="video-status"></p>
-    </section>
-  </main>
+        <!-- مناسبت ها -->
+        <section class="card">
 
-  <footer>
-    <p>ساخته شده با عشق به زمان و تاریخ ایران</p>
-    <span>IRAN CALENDAR © 2026</span>
-  </footer>
+            <h2>📅 مناسبت‌های تقویم</h2>
 
-  <script src="script.js"></script>
+            <div id="events">
+
+                <div class="event">
+                    <h3>در حال دریافت مناسبت‌ها...</h3>
+                    <p>لطفاً کمی صبر کنید.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ذکر روزانه -->
+        <section class="card daily-prayer">
+
+            <h2>🌿 ذکر و دعای روزانه</h2>
+
+            <p id="prayer-day">
+                ذکر روز
+            </p>
+
+            <div class="prayer-box">
+
+                <h3 id="prayer-arabic">
+                    یا الله
+                </h3>
+
+                <p id="prayer-meaning">
+                    به یاد خدا دل‌ها آرام می‌گیرند.
+                </p>
+
+            </div>
+
+            <p class="prayer-note">
+                با یاد خدا، دل‌ها آرام می‌گیرند
+            </p>
+
+        </section>
+
+        <!-- معرفی فضای مدرسه -->
+        <section class="card">
+
+            <h2>🌸 مدرسه ولایت</h2>
+
+            <p style="line-height: 2.2; color: #9eb1bb; text-align: center;">
+                علم، ایمان، اخلاق و آینده‌ای روشن
+            </p>
+
+            <div style="text-align: center; margin-top: 20px;">
+
+                <img
+                    class="school-image"
+                    src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80"
+                    alt="فضای آموزشی و مطالعه"
+                    loading="lazy"
+                >
+
+            </div>
+
+        </section>
+
+        <!-- ساخت کلیپ -->
+        <section class="card" style="text-align: center;">
+
+            <h2>🎬 ساخت کلیپ مناسبتی</h2>
+
+            <p style="color: #9eb1bb; line-height: 2; margin-bottom: 20px;">
+                با ساخت یک کلیپ کوتاه متحرک، مناسبت امروز را به یادگار نگه دارید.
+            </p>
+
+            <button id="generate-video">
+                ساخت کلیپ ۱۰ ثانیه‌ای
+            </button>
+
+            <p id="video-status" style="margin-top: 20px; color: #c8a96a;">
+            </p>
+
+            <canvas
+                id="video-canvas"
+                width="1280"
+                height="720"
+                style="display: none;">
+            </canvas>
+
+        </section>
+
+    </main>
+
+    <!-- پاورقی -->
+    <footer>
+
+        <p>
+            طراحی شده برای
+            <span>مدرسه ولایت</span>
+        </p>
+
+        <p style="margin-top: 8px;">
+            علم و ایمان، چراغ راه آینده
+        </p>
+
+    </footer>
+
+    <!-- جاوااسکریپت -->
+    <script src="script.js"></script>
+
 </body>
 </html>
