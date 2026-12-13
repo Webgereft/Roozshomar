@@ -50,31 +50,35 @@
       <div class="info-card today-card">
         <span class="card-icon">🕒</span>
         <h2>ساعت رسمی تهران</h2>
-        <div id="live-clock" class="live-clock">--:--:--</div>
+
+        <div id="live-clock" class="live-clock">در حال بارگذاری...</div>
         <div id="live-date" class="live-date">در حال دریافت تاریخ...</div>
       </div>
 
       <div class="info-card">
         <span class="card-icon">📅</span>
         <h2>امروز چه روزی است؟</h2>
+
         <div id="today-weekday" class="today-weekday">---</div>
         <div id="today-full-date">در حال دریافت تاریخ...</div>
       </div>
 
     </section>
 
-    <!-- مناسبت روز -->
+    <!-- مناسبت امروز -->
     <section class="info-card national-card">
       <span class="card-icon">🌟</span>
       <h2>مناسبت امروز</h2>
+
       <div id="national-today">در حال بررسی مناسبت‌ها...</div>
       <div id="national-date"></div>
       <div id="national-status"></div>
       <p id="national-description"></p>
     </section>
 
-    <!-- تقویم -->
+    <!-- تقویم شمسی -->
     <section class="calendar-section">
+
       <div class="section-heading">
         <span>🗓️</span>
         <h2>تقویم شمسی</h2>
@@ -84,9 +88,19 @@
       <div class="calendar-box">
 
         <div class="calendar-header">
-          <button id="prev-month" type="button" aria-label="ماه قبل">❯</button>
-          <h3 id="calendar-title">در حال بارگذاری...</h3>
-          <button id="next-month" type="button" aria-label="ماه بعد">❮</button>
+          <button
+            id="prev-month"
+            type="button"
+            aria-label="ماه قبل"
+          >❯</button>
+
+          <h3 id="calendar-title">در حال بارگذاری تقویم...</h3>
+
+          <button
+            id="next-month"
+            type="button"
+            aria-label="ماه بعد"
+          >❮</button>
         </div>
 
         <div class="calendar-weekdays">
@@ -112,20 +126,25 @@
 
     <!-- ذکر روز -->
     <section class="prayer-card">
+
       <div class="section-heading">
         <span>📿</span>
         <h2>ذکر روز</h2>
       </div>
 
       <div id="prayer-day">ذکر امروز</div>
+
       <div id="prayer-arabic" class="prayer-arabic">
         در حال بارگذاری...
       </div>
+
       <div id="prayer-meaning" class="prayer-meaning"></div>
+
     </section>
 
     <!-- نگارخانه -->
     <section class="gallery-section">
+
       <div class="section-heading">
         <span>🍂</span>
         <h2>نگارخانه پاییزی مدرسه</h2>
@@ -133,6 +152,7 @@
       </div>
 
       <div class="gallery-grid">
+
         <figure>
           <img src="1.jpeg" alt="تصویر پاییزی شماره یک">
         </figure>
@@ -148,11 +168,13 @@
         <figure>
           <img src="4.jpeg" alt="تصویر پاییزی شماره چهار">
         </figure>
+
       </div>
     </section>
 
     <!-- ساخت کلیپ -->
     <section class="video-section">
+
       <div class="section-heading">
         <span>🎬</span>
         <h2>ساخت کلیپ خاطره‌انگیز</h2>
@@ -161,16 +183,24 @@
 
       <div class="video-box">
 
-        <label for="music-file">انتخاب موسیقی از دستگاه:</label>
+        <label for="music-file">
+          انتخاب موسیقی از دستگاه:
+        </label>
+
         <input
           type="file"
           id="music-file"
           accept="audio/*"
         >
 
-        <p id="music-name">هنوز موسیقی انتخاب نشده است.</p>
+        <p id="music-name">
+          هنوز موسیقی انتخاب نشده است.
+        </p>
 
-        <label for="video-duration">مدت نمایش هر عکس (ثانیه):</label>
+        <label for="video-duration">
+          مدت نمایش هر عکس:
+        </label>
+
         <select id="video-duration">
           <option value="3">۳ ثانیه</option>
           <option value="5" selected>۵ ثانیه</option>
@@ -182,7 +212,9 @@
           ساخت کلیپ MP4
         </button>
 
-        <p id="video-status">برای ساخت کلیپ، موسیقی انتخاب کنید.</p>
+        <p id="video-status">
+          برای ساخت کلیپ، موسیقی انتخاب کنید.
+        </p>
 
         <video
           id="video-preview"
@@ -207,16 +239,23 @@
   <!-- پابرگ -->
   <footer class="site-footer">
     <h2>مدرسه ولایت</h2>
-    <p>با آرزوی موفقیت و سربلندی برای دانش‌آموزان عزیز</p>
-    <p>تمامی حقوق متعلق به مدرسه ولایت است.</p>
+
+    <p>
+      با آرزوی موفقیت و سربلندی برای دانش‌آموزان عزیز
+    </p>
+
+    <p>
+      تمامی حقوق متعلق به مدرسه ولایت است.
+    </p>
   </footer>
 
-  <!-- کتابخانه‌های ساخت ویدئو -->
+  <!-- کتابخانه ساخت ویدئو -->
   <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
   <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 
-  <!-- فایل‌های جاوااسکریپت سایت -->
+  <!-- فایل‌های اصلی سایت -->
   <script src="script.js"></script>
+  <script src="calendar.js"></script>
   <script src="daily-prayer.js"></script>
   <script src="video.js"></script>
 
