@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <title>تقویم ایران | روزشمار ملی</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="stars"></div>
+
+  <header>
+    <div class="logo">✦ تقویم ایران</div>
+    <span class="live"><i></i> ساعت زنده ایران</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="subtitle">IRANIAN NATIONAL CALENDAR</p>
+
+      <h1>زمان در جریان است</h1>
+
+      <div id="date" class="date">در حال بارگذاری...</div>
+
+      <div id="clock" class="clock">00:00:00</div>
+
+      <div id="gregorian" class="gregorian"></div>
+
+      <div class="line"></div>
+
+      <p class="description">
+        امروز را زندگی کن، فردا را به انتظار بنشین
+      </p>
+    </section>
+
+    <section class="countdown-card">
+      <p class="subtitle">NEXT EVENT</p>
+      <h2 id="event-title">رویداد بعدی</h2>
+      <p id="event-description"></p>
+
+      <div class="timer">
+        <div>
+          <strong id="days">00</strong>
+          <span>روز</span>
+        </div>
+
+        <div>
+          <strong id="hours">00</strong>
+          <span>ساعت</span>
+        </div>
+
+        <div>
+          <strong id="minutes">00</strong>
+          <span>دقیقه</span>
+        </div>
+
+        <div>
+          <strong id="seconds">00</strong>
+          <span>ثانیه</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="events-section">
+      <div class="section-title">
+        <div>
+          <p class="subtitle">CALENDAR</p>
+          <h2>مناسبت‌ها</h2>
+        </div>
+        <span class="event-count" id="event-count">۰ رویداد</span>
+      </div>
+
+      <div id="events" class="events-list"></div>
+    </section>
+
+    <section class="video-section">
+      <p class="subtitle">CINEMATIC COUNTDOWN</p>
+      <h2>زمان را به تصویر بکش</h2>
+      <p>یک کلیپ متحرک ۱۰ ثانیه‌ای از روزشمار بساز.</p>
+
+      <button id="video-btn" class="video-btn">
+        ✦ ساخت کلیپ ۱۰ ثانیه‌ای
+      </button>
+
+      <p id="video-status"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>ساخته شده با عشق به زمان و تاریخ ایران</p>
+    <span>IRAN CALENDAR © 2026</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
