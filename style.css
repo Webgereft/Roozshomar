@@ -1,7 +1,298 @@
 
+/* تنظیمات اصلی */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  direction: rtl;
+  background: #f5f7f5;
+  color: #263b35;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* صفحه افتتاحیه */
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #102f2b, #176653);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  animation: introHide 1s ease 2.5s forwards;
+}
+
+.intro-content {
+  animation: introAppear 1.2s ease;
+}
+
+.intro-symbol {
+  font-size: 55px;
+  color: #e8c66c;
+}
+
+.intro-content h1 {
+  font-size: 38px;
+  margin: 12px 0;
+}
+
+.intro-content p {
+  color: #e8d9a8;
+}
+
+@keyframes introAppear {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes introHide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* سربرگ */
+.site-header {
+  background: #123b35;
+  color: white;
+  padding: 18px 6%;
+  border-bottom: 4px solid #d5b45b;
+}
+
+.header-content {
+  max-width: 1150px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.school-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #d5b45b;
+  color: #123b35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+.header-content h1 {
+  font-size: 25px;
+  color: #f5d984;
+}
+
+.header-content p {
+  font-size: 13px;
+  color: #dce8e2;
+}
+
+/* معرفی اصلی */
+.hero {
+  max-width: 1150px;
+  margin: 35px auto;
+  padding: 75px 25px;
+  border-radius: 22px;
+  background:
+    linear-gradient(rgba(12, 47, 41, .88), rgba(12, 47, 41, .88));
+  color: white;
+  text-align: center;
+}
+
+.hero-label {
+  display: inline-block;
+  color: #f3d37a;
+  border: 1px solid #d5b45b;
+  padding: 5px 18px;
+  border-radius: 30px;
+  margin-bottom: 18px;
+}
+
+.hero h2 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  color: #e5eee9;
+  font-size: 16px;
+}
+
+/* محدوده اصلی */
+main {
+  width: min(1150px, 92%);
+  margin: auto;
+}
+
+/* کارت ساعت و تاریخ */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 30px 0;
+}
+
+.info-card {
+  background: white;
+  border-radius: 17px;
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid #e4e9e4;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .05);
+}
+
+.info-card h2 {
+  color: #176653;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.live-clock {
+  font-size: 34px;
+  font-weight: 800;
+  color: #123b35;
+  direction: ltr;
+}
+
+.live-date {
+  font-size: 20px;
+  color: #176653;
+  font-weight: bold;
+}
+
+.info-card p {
+  color: #7c8982;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* مناسبت امروز */
+.today-card {
+  background: white;
+  padding: 28px;
+  margin: 30px 0;
+  text-align: center;
+  border-radius: 17px;
+  border-right: 5px solid #d5b45b;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .05);
+}
+
+.today-card h2 {
+  color: #176653;
+  margin-bottom: 15px;
+}
+
+.today-card p {
+  margin: 7px 0;
+}
+
+/* تقویم */
+.calendar-section {
+  margin: 40px 0;
+  text-align: center;
+}
+
+.calendar-section > h2 {
+  color: #123b35;
+  margin-bottom: 20px;
+  font-size: 25px;
+}
+
+.calendar-box {
+  background: white;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.calendar-header h3 {
+  color: #176653;
+  font-size: 20px;
+}
+
+.calendar-header button {
+  background: #176653;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.calendar-header button:hover {
+  background: #123b35;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.calendar-days > * {
+  min-width: 0;
+  padding: 12px 3px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.calendar-days button {
+  border: 1px solid #e6ece7;
+  background: #f7faf7;
+  color: #263b35;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.calendar-days button:hover {
+  background: #176653;
+  color: white;
+}
+
+#selected-date-info {
+  margin-top: 20px;
+  color: #176653;
+}
+
+/* ذکر روز */
 .prayer-card {
   max-width: 650px;
-  margin: 30px auto;
+  margin: 35px auto;
   padding: 30px 20px;
   text-align: center;
   direction: rtl;
@@ -38,13 +329,232 @@
   color: #f5f5f5;
 }
 
-@media (max-width: 600px) {
+/* نگارخانه */
+.gallery-section {
+  margin: 45px 0;
+  text-align: center;
+}
+
+.gallery-section h2 {
+  color: #123b35;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.gallery-section > p {
+  color: #718078;
+  margin-bottom: 22px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .10);
+  transition: transform .3s ease;
+}
+
+.gallery-grid img:hover {
+  transform: translateY(-4px);
+}
+
+/* ساخت ویدئو */
+.video-section {
+  margin: 45px 0;
+  padding: 30px 22px;
+  text-align: center;
+  background: white;
+  border-radius: 18px;
+  border: 1px solid #e3e9e4;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .05);
+}
+
+.video-section h2 {
+  color: #176653;
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.video-section > p {
+  color: #718078;
+  margin-bottom: 20px;
+}
+
+.video-box {
+  max-width: 650px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+}
+
+.video-box label {
+  text-align: right;
+  font-weight: bold;
+  color: #123b35;
+}
+
+.video-box input,
+.video-box select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: #f8faf8;
+}
+
+.video-box button {
+  border: none;
+  background: #176653;
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.video-box button:hover {
+  background: #123b35;
+}
+
+.video-box button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#video-status {
+  color: #176653;
+  font-size: 14px;
+}
+
+#video-preview {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 12px auto;
+}
+
+#download-video {
+  display: inline-block;
+  text-decoration: none;
+  color: white;
+  background: #b38b32;
+  padding: 12px 22px;
+  border-radius: 9px;
+  font-weight: bold;
+}
+
+/* پاورقی */
+.site-footer {
+  margin-top: 50px;
+  background: #123b35;
+  border-top: 4px solid #d5b45b;
+  color: white;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 6px 0;
+  color: #e2e9e4;
+}
+
+/* نمایش در موبایل */
+@media (max-width: 700px) {
+
+  .site-header {
+    padding: 15px 4%;
+  }
+
+  .header-content h1 {
+    font-size: 21px;
+  }
+
+  .hero {
+    margin: 20px auto;
+    padding: 48px 18px;
+  }
+
+  .hero h2 {
+    font-size: 23px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .calendar-box {
+    padding: 12px 8px;
+  }
+
+  .calendar-header h3 {
+    font-size: 16px;
+  }
+
+  .calendar-header button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .calendar-days {
+    gap: 4px;
+  }
+
+  .calendar-days > * {
+    padding: 9px 1px;
+    font-size: 12px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-grid img {
+    height: 240px;
+  }
+
   .prayer-card {
-    margin: 20px 12px;
+    margin: 25px 0;
     padding: 25px 12px;
   }
 
   .prayer-arabic {
     font-size: 24px;
+  }
+
+  .video-section {
+    padding: 24px 14px;
+  }
+
+  .intro-content h1 {
+    font-size: 29px;
+  }
+}
+
+/* نمایشگرهای خیلی کوچک */
+@media (max-width: 360px) {
+  .calendar-header {
+    gap: 4px;
+  }
+
+  .calendar-header button {
+    padding: 7px;
+  }
+
+  .calendar-days > * {
+    font-size: 11px;
+  }
+
+  .live-clock {
+    font-size: 28px;
   }
 }
