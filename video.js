@@ -1,816 +1,525 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+  const musicInput = document.getElementById("music-file");
+  const musicName = document.getElementById("music-name");
+  const durationSelect = document.getElementById("video-duration");
+  const generateButton = document.getElementById("generate-video");
+  const statusElement = document.getElementById("video-status");
+  const preview = document.getElementById("video-preview");
+  const downloadButton = document.getElementById("download-video");
 
-    // ==========================================
-    // ۱. عناصر صفحه
-    // ==========================================
+  let selectedMusic = null;
+  let ffmpeg = null;
+  let isLoading = false;
+  let videoURL = null;
 
-    const musicInput = document.getElementById("music-file");
-    const musicName = document.getElementById("music-name");
-    const durationSelect = document.getElementById("video-duration");
-    const generateButton = document.getElementById("generate-video");
-    const statusText = document.getElementById("video-status");
-    const preview = document.getElementById("video-preview");
-    const downloadLink = document.getElementById("download-video");
+  const imageFiles = [
+    "1.jpeg",
+    "2.jpeg",
+    "3.jpeg",
+    "4.jpeg"
+  ];
 
-    if (
-        !musicInput ||
-        !musicName ||
-        !generateButton ||
-        !statusText ||
-        !preview ||
-        !downloadLink
-    ) {
-        console.error("عناصر کلیپ‌ساز در HTML پیدا نشدند.");
-        return;
+  const prayers = {
+    "شنبه": {
+      arabic: "يا رَبَّ الْعالَمِينَ",
+      meaning: "ای پروردگار جهانیان"
+    },
+    "یکشنبه": {
+      arabic: "يا ذَا الْجَلالِ وَالْإِكْرامِ",
+      meaning: "ای صاحب شکوه و بزرگواری"
+    },
+    "دوشنبه": {
+      arabic: "يا قاضِيَ الْحاجاتِ",
+      meaning: "ای برآورنده نیازها"
+    },
+    "سه‌شنبه": {
+      arabic: "يا أَرْحَمَ الرّاحِمِينَ",
+      meaning: "ای مهربان‌ترین مهربانان"
+    },
+    "چهارشنبه": {
+      arabic: "يا حَيُّ يا قَيُّومُ",
+      meaning: "ای زنده و پاینده"
+    },
+    "پنجشنبه": {
+      arabic: "لا إِلهَ إِلَّا اللَّهُ الْمَلِكُ الْحَقُّ الْمُبِينُ",
+      meaning: "معبودی جز خدای فرمانروای حق و آشکار نیست"
+    },
+    "جمعه": {
+      arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+      meaning: "خدایا بر محمد و خاندان محمد درود فرست"
+    }
+  };
+
+  function setStatus(message) {
+    if (statusElement) {
+      statusElement.textContent = message;
+    }
+  }
+
+  function getPersianDate() {
+    const now = new Date();
+
+    const dateParts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(now);
+
+    const weekday = new Intl.DateTimeFormat("fa-IR", {
+      weekday: "long"
+    }).format(now);
+
+    return {
+      date: dateParts,
+      weekday,
+      fullDate: `${weekday}، ${dateParts}`
+    };
+  }
+
+  function getDailyPrayer(weekday) {
+    return prayers[weekday] || prayers["شنبه"];
+  }
+
+  function getOccasion() {
+    const element = document.getElementById("national-description");
+
+    if (element && element.textContent.trim()) {
+      return element.textContent.trim();
     }
 
-    let selectedMusic = null;
-    let ffmpeg = null;
-    let ffmpegLoading = null;
-    let videoURL = null;
+    return "امروز را با امید، تلاش و یاد خدا آغاز کنیم.";
+  }
 
-    const images = [
-        "1.jpeg",
-        "2.jpeg",
-        "3.jpeg",
-        "4.jpeg"
-    ];
+  function getCanvasText() {
+    const date = getPersianDate();
+    const prayer = getDailyPrayer(date.weekday);
 
-    function setStatus(message) {
-        statusText.textContent = message;
+    return {
+      date: date.date,
+      weekday: date.weekday,
+      occasion: getOccasion(),
+      prayer: prayer.arabic,
+      meaning: prayer.meaning
+    };
+  }
+
+  function drawTextOnImage(image, information, index) {
+    const canvas = document.createElement("canvas");
+    const width = 1280;
+    const height = 720;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(image, 0, 0, width, height);
+
+    // لایه تیره برای خوانایی نوشته‌ها
+    const overlay = context.createLinearGradient(0, 0, 0, height);
+    overlay.addColorStop(0, "rgba(0, 0, 0, 0.18)");
+    overlay.addColorStop(0.45, "rgba(0, 0, 0, 0.30)");
+    overlay.addColorStop(1, "rgba(0, 0, 0, 0.78)");
+
+    context.fillStyle = overlay;
+    context.fillRect(0, 0, width, height);
+
+    context.textAlign = "center";
+    context.direction = "rtl";
+
+    // عنوان مدرسه
+    context.fillStyle = "#f3d37a";
+    context.font = "bold 34px sans-serif";
+    context.fillText("مدرسه ولایت", width / 2, 70);
+
+    // عنوان کلیپ
+    context.fillStyle = "#ffffff";
+    context.font = "bold 46px sans-serif";
+    context.fillText("روزشمار امروز", width / 2, 150);
+
+    // روز هفته
+    context.fillStyle = "#f3d37a";
+    context.font = "bold 48px sans-serif";
+    context.fillText(information.weekday, width / 2, 245);
+
+    // تاریخ شمسی
+    context.fillStyle = "#ffffff";
+    context.font = "bold 36px sans-serif";
+    context.fillText(information.date, width / 2, 305);
+
+    // مناسبت
+    context.fillStyle = "#f3d37a";
+    context.font = "bold 30px sans-serif";
+    context.fillText("مناسبت امروز", width / 2, 390);
+
+    context.fillStyle = "#ffffff";
+    context.font = "26px sans-serif";
+
+    drawWrappedText(
+      context,
+      information.occasion,
+      width / 2,
+      435,
+      1080,
+      38,
+      2
+    );
+
+    // ذکر روز
+    context.fillStyle = "#f3d37a";
+    context.font = "bold 28px sans-serif";
+    context.fillText("ذکر روز", width / 2, 555);
+
+    context.fillStyle = "#ffffff";
+    context.font = "bold 32px sans-serif";
+    context.fillText(information.prayer, width / 2, 605);
+
+    context.fillStyle = "#e8e8e8";
+    context.font = "23px sans-serif";
+    context.fillText(information.meaning, width / 2, 650);
+
+    // شماره تصویر
+    context.fillStyle = "rgba(255,255,255,0.75)";
+    context.font = "18px sans-serif";
+    context.fillText(
+      `${index + 1} / 4`,
+      width / 2,
+      695
+    );
+
+    return canvas;
+  }
+
+  function drawWrappedText(
+    context,
+    text,
+    x,
+    y,
+    maxWidth,
+    lineHeight,
+    maxLines
+  ) {
+    const words = text.split(/\s+/);
+    let line = "";
+    let lines = [];
+
+    for (const word of words) {
+      const testLine = line ? `${line} ${word}` : word;
+
+      if (
+        context.measureText(testLine).width > maxWidth &&
+        line
+      ) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = testLine;
+      }
     }
 
-    // ==========================================
-    // ۲. انتخاب موسیقی
-    // ==========================================
+    if (line) {
+      lines.push(line);
+    }
 
-    musicInput.addEventListener("change", function () {
+    lines = lines.slice(0, maxLines);
 
-        const file = this.files && this.files[0];
+    lines.forEach((item, index) => {
+      context.fillText(
+        item,
+        x,
+        y + index * lineHeight
+      );
+    });
+  }
 
-        if (!file) {
-            selectedMusic = null;
-            window.selectedMusicFile = null;
-            musicName.textContent = "هنوز موسیقی انتخاب نشده است.";
-            return;
-        }
+  function loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
 
-        const validAudio =
-            file.type.startsWith("audio/") ||
-            /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(file.name);
+      image.onload = () => resolve(image);
+      image.onerror = () => {
+        reject(new Error(`بارگذاری تصویر ${url} ناموفق بود.`));
+      };
 
-        if (!validAudio) {
-            selectedMusic = null;
-            window.selectedMusicFile = null;
+      image.src = url;
+    });
+  }
 
-            musicName.textContent =
-                "لطفاً یک فایل صوتی انتخاب کن.";
+  async function getFFmpeg() {
+    if (ffmpeg) {
+      return ffmpeg;
+    }
 
-            this.value = "";
-            return;
-        }
+    if (!window.FFmpegWASM || !window.FFmpegUtil) {
+      throw new Error(
+        "کتابخانه FFmpeg بارگذاری نشده است. تگ‌های script در index.html را بررسی کن."
+      );
+    }
 
-        selectedMusic = file;
-        window.selectedMusicFile = file;
+    const { FFmpeg } = FFmpegWASM;
+    const { toBlobURL } = FFmpegUtil;
 
-        const size =
-            (file.size / (1024 * 1024)).toFixed(2);
+    ffmpeg = new FFmpeg();
 
-        musicName.textContent =
-            "🎵 موسیقی انتخاب شد: " +
-            file.name +
-            " (" + size + " مگابایت)";
-
-        musicName.style.color = "#276749";
-
-        setStatus(
-            "موسیقی انتخاب شد. اکنون می‌توانی کلیپ را بسازی."
-        );
-
+    ffmpeg.on("log", ({ message }) => {
+      console.log("[FFmpeg]", message);
     });
 
-    // ==========================================
-    // ۳. دریافت اطلاعات روز
-    // ==========================================
-
-    function getText(id, fallback = "") {
-
-        const element = document.getElementById(id);
-
-        return element
-            ? element.textContent.trim() || fallback
-            : fallback;
-    }
-
-    function getDailyInfo() {
-
-        const weekday = getText("today-weekday");
-
-        const date =
-            getText("today-full-date") ||
-            getText("live-date");
-
-        const occasion = getText(
-            "national-today",
-            "مناسبت امروز"
-        );
-
-        const description = getText(
-            "national-description"
-        );
-
-        const prayer = getText(
-            "prayer-arabic",
-            "یا رب العالمین"
-        );
-
-        const meaning = getText(
-            "prayer-meaning"
-        );
-
-        return {
-            weekday: weekday || new Intl.DateTimeFormat(
-                "fa-IR",
-                {
-                    timeZone: "Asia/Tehran",
-                    weekday: "long"
-                }
-            ).format(new Date()),
-
-            date: date || new Intl.DateTimeFormat(
-                "fa-IR",
-                {
-                    timeZone: "Asia/Tehran",
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric"
-                }
-            ).format(new Date()),
-
-            occasion,
-            description,
-            prayer,
-            meaning
-        };
-    }
-
-    // ==========================================
-    // ۴. بارگذاری صحیح FFmpeg و Worker
-    // ==========================================
-
-    async function loadFFmpeg() {
-
-        if (ffmpeg) return ffmpeg;
-
-        if (ffmpegLoading) {
-            return ffmpegLoading;
-        }
-
-        ffmpegLoading = (async () => {
-
-            if (
-                !window.FFmpegWASM ||
-                !window.FFmpegUtil
-            ) {
-                throw new Error(
-                    "کتابخانه FFmpeg بارگذاری نشده است. تگ‌های script در index.html را بررسی کن."
-                );
-            }
-
-            const { FFmpeg } = window.FFmpegWASM;
-            const { toBlobURL } = window.FFmpegUtil;
-
-            const instance = new FFmpeg();
-
-            instance.on("log", ({ message }) => {
-                console.log("[FFmpeg]", message);
-            });
-
-            instance.on("progress", ({ progress }) => {
-
-                if (typeof progress === "number") {
-
-                    const percent = Math.max(
-                        0,
-                        Math.min(100, Math.round(progress * 100))
-                    );
-
-                    setStatus(
-                        "در حال ساخت کلیپ: " +
-                        percent +
-                        "٪"
-                    );
-                }
-            });
-
-            const base =
-                "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
-
-            const ffmpegBase =
-                "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
-
-            setStatus(
-                "در حال آماده‌سازی موتور ساخت ویدئو..."
-            );
-
-            // فایل اصلی FFmpeg
-            const coreURL = await toBlobURL(
-                base + "/ffmpeg-core.js",
-                "text/javascript"
-            );
-
-            // فایل WebAssembly
-            const wasmURL = await toBlobURL(
-                base + "/ffmpeg-core.wasm",
-                "application/wasm"
-            );
-
-            // فایل Worker موتور
-            const workerURL = await toBlobURL(
-                base + "/ffmpeg-core.worker.js",
-                "text/javascript"
-            );
-
-            // بارگذاری کتابخانه
-            await instance.load({
-                classWorkerURL:
-                    ffmpegBase + "/814.ffmpeg.js",
-                coreURL,
-                wasmURL,
-                workerURL
-            });
-
-            ffmpeg = instance;
-
-            return instance;
-
-        })();
-
-        try {
-
-            return await ffmpegLoading;
-
-        } catch (error) {
-
-            ffmpegLoading = null;
-
-            throw error;
-        }
-    }
-
-    // ==========================================
-    // ۵. خواندن تصاویر
-    // ==========================================
-
-    async function loadImage(path) {
-
-        const response = await fetch(
-            path,
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                "تصویر پیدا نشد: " + path
-            );
-        }
-
-        const blob = await response.blob();
-
-        return await createImageBitmap(blob);
-    }
-
-    // ==========================================
-    // ۶. نوشتن متن روی تصویر
-    // ==========================================
-
-    function drawText(
-        ctx,
-        text,
-        x,
-        y,
-        maxWidth,
-        lineHeight,
-        maxLines = 3
-    ) {
-
-        if (!text) return y;
-
-        const words = text.split(/\s+/);
-
-        let line = "";
-        const lines = [];
-
-        for (const word of words) {
-
-            const testLine = line
-                ? line + " " + word
-                : word;
-
-            if (
-                ctx.measureText(testLine).width > maxWidth &&
-                line
-            ) {
-                lines.push(line);
-                line = word;
-            } else {
-                line = testLine;
-            }
-        }
-
-        if (line) {
-            lines.push(line);
-        }
-
-        const visibleLines = lines.slice(
-            0,
-            maxLines
-        );
-
-        visibleLines.forEach((item, index) => {
-
-            ctx.fillText(
-                item,
-                x,
-                y + index * lineHeight
-            );
-
-        });
-
-        return y + visibleLines.length * lineHeight;
-    }
-
-    // ==========================================
-    // ۷. ساخت هر فریم
-    // ==========================================
-
-    function createFrame(image, info, index) {
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = 1280;
-        canvas.height = 720;
-
-        const ctx = canvas.getContext("2d");
-
-        const scale = Math.max(
-            1280 / image.width,
-            720 / image.height
-        );
-
-        const width = image.width * scale;
-        const height = image.height * scale;
-
-        ctx.drawImage(
-            image,
-            (1280 - width) / 2,
-            (720 - height) / 2,
-            width,
-            height
-        );
-
-        const gradient = ctx.createLinearGradient(
-            0,
-            0,
-            0,
-            720
-        );
-
-        gradient.addColorStop(
-            0,
-            "rgba(8,24,43,0.2)"
-        );
-
-        gradient.addColorStop(
-            0.5,
-            "rgba(8,24,43,0.4)"
-        );
-
-        gradient.addColorStop(
-            1,
-            "rgba(8,24,43,0.93)"
-        );
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, 1280, 720);
-
-        ctx.direction = "rtl";
-        ctx.textAlign = "right";
-
-        ctx.font = "bold 32px Tahoma";
-        ctx.fillStyle = "#f4d27a";
-
-        ctx.fillText(
-            "مدرسه ولایت",
-            1160,
-            75
-        );
-
-        ctx.fillStyle = "#d8b45a";
-        ctx.fillRect(100, 105, 1060, 3);
-
-        ctx.font = "bold 39px Tahoma";
-        ctx.fillStyle = "#ffffff";
-
-        ctx.fillText(
-            info.weekday + " | " + info.date,
-            1160,
-            180
-        );
-
-        ctx.font = "bold 32px Tahoma";
-        ctx.fillStyle = "#f4d27a";
-
-        ctx.fillText(
-            "امروز چه روزی است؟",
-            1160,
-            275
-        );
-
-        ctx.font = "bold 35px Tahoma";
-        ctx.fillStyle = "#ffffff";
-
-        let y = drawText(
-            ctx,
-            info.occasion,
-            1160,
-            335,
-            1050,
-            50,
-            2
-        );
-
-        if (info.description && index === 1) {
-
-            ctx.font = "24px Tahoma";
-            ctx.fillStyle = "#eeeeee";
-
-            y = drawText(
-                ctx,
-                info.description,
-                1160,
-                y + 15,
-                1050,
-                36,
-                2
-            );
-        }
-
-        if (index >= 2) {
-
-            ctx.font = "bold 30px Tahoma";
-            ctx.fillStyle = "#f4d27a";
-
-            ctx.fillText(
-                "ذکر روز",
-                1160,
-                490
-            );
-
-            ctx.font = "bold 39px Tahoma";
-            ctx.fillStyle = "#ffffff";
-
-            drawText(
-                ctx,
-                info.prayer,
-                1160,
-                550,
-                1050,
-                48,
-                2
-            );
-
-            if (info.meaning) {
-
-                ctx.font = "22px Tahoma";
-                ctx.fillStyle = "#eeeeee";
-
-                drawText(
-                    ctx,
-                    info.meaning,
-                    1160,
-                    650,
-                    1050,
-                    30,
-                    1
-                );
-            }
-        }
-
-        ctx.direction = "ltr";
-        ctx.textAlign = "left";
-        ctx.font = "20px Tahoma";
-        ctx.fillStyle = "#f4d27a";
-
-        ctx.fillText(
-            (index + 1) + " / 4",
-            70,
-            680
-        );
-
-        return canvas;
-    }
-
-    // ==========================================
-    // ۸. تبدیل تصویر به فایل
-    // ==========================================
-
-    async function canvasToBlob(canvas) {
-
-        return new Promise((resolve, reject) => {
-
-            canvas.toBlob(blob => {
-
-                if (blob) {
-                    resolve(blob);
-                } else {
-                    reject(
-                        new Error("تبدیل تصویر ناموفق بود.")
-                    );
-                }
-
-            }, "image/png");
-
-        });
-    }
-
-    // ==========================================
-    // ۹. ساخت کلیپ نهایی
-    // ==========================================
-
-    async function createVideo() {
-
-        selectedMusic =
-            window.selectedMusicFile || selectedMusic;
-
-        if (!selectedMusic) {
-
-            setStatus(
-                "ابتدا یک موسیقی انتخاب کن."
-            );
-
-            musicInput.click();
-
-            return;
-        }
-
-        generateButton.disabled = true;
-        downloadLink.hidden = true;
-
-        if (videoURL) {
-
-            URL.revokeObjectURL(videoURL);
-
-            videoURL = null;
-        }
-
-        try {
-
-            const info = getDailyInfo();
-
-            const durationValue = durationSelect
-                ? Number(durationSelect.value)
-                : 20;
-
-            const duration =
-                Number.isFinite(durationValue) &&
-                durationValue >= 8 &&
-                durationValue <= 120
-                    ? durationValue
-                    : 20;
-
-            const secondsPerImage = duration / 4;
-
-            const instance = await loadFFmpeg();
-
-            const extensionMatch =
-                selectedMusic.name.match(
-                    /\.([a-z0-9]+)$/i
-                );
-
-            const extension = extensionMatch
-                ? extensionMatch[1].toLowerCase()
-                : "mp3";
-
-            const allowed = [
-                "mp3",
-                "wav",
-                "m4a",
-                "aac",
-                "ogg",
-                "oga",
-                "opus",
-                "flac"
-            ];
-
-            const audioExtension = allowed.includes(
-                extension
-            ) ? extension : "mp3";
-
-            const audioFile =
-                "daily_music." + audioExtension;
-
-            setStatus("در حال بارگذاری موسیقی...");
-
-            await instance.writeFile(
-                audioFile,
-                new Uint8Array(
-                    await selectedMusic.arrayBuffer()
-                )
-            );
-
-            const concatLines = [];
-
-            for (
-                let i = 0;
-                i < images.length;
-                i++
-            ) {
-
-                setStatus(
-                    "در حال آماده‌سازی تصویر " +
-                    (i + 1) +
-                    " از 4..."
-                );
-
-                const image = await loadImage(
-                    images[i]
-                );
-
-                const canvas = createFrame(
-                    image,
-                    info,
-                    i
-                );
-
-                image.close();
-
-                const blob = await canvasToBlob(
-                    canvas
-                );
-
-                const frameName =
-                    "frame" + i + ".png";
-
-                await instance.writeFile(
-                    frameName,
-                    new Uint8Array(
-                        await blob.arrayBuffer()
-                    )
-                );
-
-                concatLines.push(
-                    "file '" + frameName + "'"
-                );
-
-                concatLines.push(
-                    "duration " +
-                    secondsPerImage.toFixed(3)
-                );
-            }
-
-            concatLines.push(
-                "file 'frame3.png'"
-            );
-
-            await instance.writeFile(
-                "frames.txt",
-                new TextEncoder().encode(
-                    concatLines.join("\n")
-                )
-            );
-
-            setStatus(
-                "در حال ساخت ویدئوی MP4..."
-            );
-
-            const result = await instance.exec([
-
-                "-f",
-                "concat",
-
-                "-safe",
-                "0",
-
-                "-i",
-                "frames.txt",
-
-                "-stream_loop",
-                "-1",
-
-                "-i",
-                audioFile,
-
-                "-t",
-                String(duration),
-
-                "-vf",
-                "fps=25,format=yuv420p",
-
-                "-c:v",
-                "libx264",
-
-                "-preset",
-                "ultrafast",
-
-                "-pix_fmt",
-                "yuv420p",
-
-                "-c:a",
-                "aac",
-
-                "-b:a",
-                "128k",
-
-                "-movflags",
-                "+faststart",
-
-                "daily-video.mp4"
-
-            ]);
-
-            if (result !== 0) {
-
-                throw new Error(
-                    "ساخت ویدئو با خطا مواجه شد."
-                );
-            }
-
-            setStatus(
-                "در حال آماده‌سازی فایل نهایی..."
-            );
-
-            const output = await instance.readFile(
-                "daily-video.mp4"
-            );
-
-            const videoBlob = new Blob(
-                [output],
-                {
-                    type: "video/mp4"
-                }
-            );
-
-            if (!videoBlob.size) {
-
-                throw new Error(
-                    "فایل ویدئو خالی است."
-                );
-            }
-
-            videoURL = URL.createObjectURL(
-                videoBlob
-            );
-
-            preview.src = videoURL;
-            preview.controls = true;
-            preview.load();
-
-            downloadLink.href = videoURL;
-
-            downloadLink.download =
-                "velayat-daily-" +
-                new Date().toISOString().slice(0, 10) +
-                ".mp4";
-
-            downloadLink.hidden = false;
-
-            setStatus(
-                "کلیپ روزشمار با موفقیت ساخته شد."
-            );
-
-        } catch (error) {
-
-            console.error(
-                "Video error:",
-                error
-            );
-
-            setStatus(
-                "خطا در ساخت کلیپ: " +
-                (error.message || "خطای ناشناخته")
-            );
-
-        } finally {
-
-            generateButton.disabled = false;
-        }
-    }
-
-    // ==========================================
-    // ۱۰. اتصال دکمه
-    // ==========================================
-
-    generateButton.addEventListener(
-        "click",
-        createVideo
+    ffmpeg.on("progress", ({ progress }) => {
+      const percent = Math.max(
+        0,
+        Math.min(100, Math.round(progress * 100))
+      );
+
+      setStatus(`در حال ساخت کلیپ: ${percent}٪`);
+    });
+
+    const ffmpegBase =
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
+
+    const coreBase =
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+
+    setStatus("در حال آماده‌سازی موتور ساخت ویدئو...");
+
+    // تبدیل فایل Worker به Blob URL برای جلوگیری از خطای CORS
+    const classWorkerURL = await toBlobURL(
+      `${ffmpegBase}/814.ffmpeg.js`,
+      "text/javascript"
     );
 
-    downloadLink.hidden = true;
-
-    setStatus(
-        "ابتدا موسیقی را انتخاب کن."
+    const coreURL = await toBlobURL(
+      `${coreBase}/ffmpeg-core.js`,
+      "text/javascript"
     );
 
+    const wasmURL = await toBlobURL(
+      `${coreBase}/ffmpeg-core.wasm`,
+      "application/wasm"
+    );
+
+    const workerURL = await toBlobURL(
+      `${coreBase}/ffmpeg-core.worker.js`,
+      "text/javascript"
+    );
+
+    await ffmpeg.load({
+      classWorkerURL,
+      coreURL,
+      wasmURL,
+      workerURL
+    });
+
+    return ffmpeg;
+  }
+
+  async function prepareImages(engine) {
+    const information = getCanvasText();
+
+    for (let i = 0; i < imageFiles.length; i++) {
+      setStatus(`در حال آماده‌سازی تصویر ${i + 1} از 4...`);
+
+      const image = await loadImage(imageFiles[i]);
+
+      const canvas = drawTextOnImage(
+        image,
+        information,
+        i
+      );
+
+      const blob = await new Promise(resolve => {
+        canvas.toBlob(resolve, "image/jpeg", 0.92);
+      });
+
+      if (!blob) {
+        throw new Error("تبدیل تصویر به فایل ویدئویی ناموفق بود.");
+      }
+
+      const bytes = new Uint8Array(
+        await blob.arrayBuffer()
+      );
+
+      await engine.writeFile(
+        `image${i + 1}.jpg`,
+        bytes
+      );
+    }
+  }
+
+  async function createVideo() {
+    if (isLoading) return;
+
+    if (!selectedMusic) {
+      setStatus("ابتدا یک فایل موسیقی انتخاب کن.");
+      return;
+    }
+
+    isLoading = true;
+    generateButton.disabled = true;
+
+    if (downloadButton) {
+      downloadButton.style.display = "none";
+    }
+
+    try {
+      const engine = await getFFmpeg();
+
+      await prepareImages(engine);
+
+      const selectedDuration = Number(
+        durationSelect?.value || 20
+      );
+
+      const totalDuration = Math.max(
+        8,
+        Math.min(120, selectedDuration)
+      );
+
+      const segmentDuration = totalDuration / 4;
+
+      setStatus("در حال آماده‌سازی موسیقی...");
+
+      const { fetchFile } = FFmpegUtil;
+
+      const musicBytes = await fetchFile(selectedMusic);
+
+      const extension = (
+        selectedMusic.name.split(".").pop() || "mp3"
+      ).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      const musicFileName = `music.${extension}`;
+
+      await engine.writeFile(
+        musicFileName,
+        musicBytes
+      );
+
+      const concatContent = [
+        `file 'image1.jpg'`,
+        `duration ${segmentDuration}`,
+        `file 'image2.jpg'`,
+        `duration ${segmentDuration}`,
+        `file 'image3.jpg'`,
+        `duration ${segmentDuration}`,
+        `file 'image4.jpg'`,
+        `duration ${segmentDuration}`,
+        `file 'image4.jpg'`
+      ].join("\n");
+
+      await engine.writeFile(
+        "images.txt",
+        new TextEncoder().encode(concatContent)
+      );
+
+      setStatus("در حال ساخت فایل MP4...");
+
+      await engine.exec([
+        "-f", "concat",
+        "-safe", "0",
+        "-i", "images.txt",
+        "-i", musicFileName,
+        "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-pix_fmt", "yuv420p",
+        "-r", "25",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-t", String(totalDuration),
+        "-shortest",
+        "-movflags", "+faststart",
+        "daily-video.mp4"
+      ]);
+
+      setStatus("در حال آماده‌سازی فایل نهایی...");
+
+      const result = await engine.readFile("daily-video.mp4");
+
+      const videoBlob = new Blob(
+        [result.buffer],
+        { type: "video/mp4" }
+      );
+
+      if (videoURL) {
+        URL.revokeObjectURL(videoURL);
+      }
+
+      videoURL = URL.createObjectURL(videoBlob);
+
+      if (preview) {
+        preview.src = videoURL;
+        preview.controls = true;
+        preview.style.display = "block";
+        preview.load();
+      }
+
+      if (downloadButton) {
+        downloadButton.href = videoURL;
+        downloadButton.download = "roozshomar-velayat.mp4";
+        downloadButton.style.display = "inline-block";
+        downloadButton.textContent = "دانلود کلیپ MP4";
+      }
+
+      setStatus("کلیپ روزشمار با موفقیت ساخته شد.");
+
+    } catch (error) {
+      console.error("Video creation error:", error);
+
+      setStatus(
+        "خطا در ساخت کلیپ: " +
+        (error?.message || String(error))
+      );
+
+    } finally {
+      isLoading = false;
+      generateButton.disabled = false;
+    }
+  }
+
+  // انتخاب موسیقی
+  if (musicInput) {
+    musicInput.addEventListener("change", () => {
+      const file = musicInput.files?.[0];
+
+      if (!file) {
+        selectedMusic = null;
+
+        if (musicName) {
+          musicName.textContent = "هنوز موسیقی انتخاب نشده است.";
+        }
+
+        return;
+      }
+
+      if (!file.type.startsWith("audio/")) {
+        selectedMusic = null;
+
+        if (musicName) {
+          musicName.textContent = "لطفاً یک فایل صوتی انتخاب کن.";
+        }
+
+        musicInput.value = "";
+        return;
+      }
+
+      selectedMusic = file;
+
+      if (musicName) {
+        musicName.textContent = `موسیقی انتخاب‌شده: ${file.name}`;
+      }
+
+      setStatus("موسیقی انتخاب شد. اکنون می‌توانی کلیپ را بسازی.");
+    });
+  }
+
+  // ساخت کلیپ
+  if (generateButton) {
+    generateButton.addEventListener("click", createVideo);
+  } else {
+    console.error("دکمه generate-video در صفحه پیدا نشد.");
+  }
+
+  // پیام اولیه
+  setStatus("برای ساخت کلیپ، ابتدا موسیقی انتخاب کن.");
 });
