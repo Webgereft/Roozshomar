@@ -4,411 +4,218 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>مدرسه ولایت | پایگاه فرهنگی و آموزشی</title>
-
-  <meta name="description" content="پایگاه فرهنگی و آموزشی مدرسه ولایت؛ تقویم شمسی، ساعت تهران، ذکر روزانه و گالری تصاویر">
   <meta name="theme-color" content="#123c35">
-
+  <title>مدرسه ولایت | پایگاه فرهنگی و آموزشی</title>
   <link rel="stylesheet" href="style.css">
+  <script src="calendar.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-
 <body>
 
-  <!-- انیمیشن افتتاحیه یک‌ثانیه‌ای -->
-  <div id="intro-screen" class="intro-screen">
-    <div class="intro-content">
-      <div class="intro-symbol">✦</div>
-      <h1>مدرسه ولایت</h1>
-      <p>علم، ایمان، امید</p>
-      <div class="intro-line"></div>
-    </div>
+  <!-- صفحه افتتاحیه -->
+  <div id="intro-screen">
+    <div class="intro-logo">مـدرسه ولایت</div>
+    <div class="intro-line"></div>
+    <p>آغاز روزی روشن، با دانایی و امید</p>
   </div>
 
-  <!-- سربرگ سایت -->
-  <header class="site-header">
+  <!-- سربرگ -->
+  <header class="header">
     <div class="header-inner">
-      <div class="school-brand">
-        <div class="brand-symbol">و</div>
+      <div class="school-logo">
+        <div class="logo-symbol">و</div>
         <div>
           <h1>مدرسه ولایت</h1>
-          <p>پایگاه فرهنگی و آموزشی</p>
+          <p>پایگاه فرهنگی، آموزشی و تربیتی</p>
         </div>
       </div>
 
-      <nav class="main-nav">
+      <nav>
         <a href="#home">خانه</a>
-        <a href="#calendar-section">تقویم</a>
-        <a href="#daily-prayer">ذکر روز</a>
-        <a href="#gallery-section">گالری</a>
-        <a href="#video-section">ساخت کلیپ</a>
+        <a href="#calendar">تقویم</a>
+        <a href="#prayer">ذکر روز</a>
+        <a href="#gallery">نگارخانه</a>
+        <a href="#video-maker">ساخت کلیپ</a>
       </nav>
     </div>
   </header>
 
   <main>
-
-    <!-- بخش خوش‌آمدگویی -->
-    <section class="hero-section" id="home">
+    <!-- بخش اصلی -->
+    <section class="hero" id="home">
       <div class="hero-content">
-        <span class="hero-label">به نام خداوند دانایی و روشنایی</span>
-
-        <h2>به پایگاه فرهنگی<br>مدرسه ولایت خوش آمدید</h2>
-
+        <span class="gold-label">به نام خداوند دانایی</span>
+        <h2>به مدرسه ولایت خوش آمدید</h2>
         <p>
-          جایی برای یادگیری، اندیشه، آرامش و لحظه‌های زیبا
+          جایی برای یادگیری، اندیشه، رشد و ساختن فردایی روشن‌تر.
         </p>
-
-        <a href="#calendar-section" class="hero-button">
-          مشاهده تقویم
-          <span>←</span>
-        </a>
+        <a href="#gallery" class="main-button">ورود به نگارخانه</a>
       </div>
 
-      <div class="hero-decoration">
-        <div class="hero-circle circle-one"></div>
-        <div class="hero-circle circle-two"></div>
-        <div class="hero-star">✦</div>
-        <div class="hero-leaf">❋</div>
+      <div class="hero-clock">
+        <span>ساعت رسمی تهران</span>
+        <div id="live-clock">۰۰:۰۰:۰۰</div>
+        <div id="live-date">در حال بارگذاری تاریخ...</div>
       </div>
     </section>
 
-    <!-- ساعت و تاریخ امروز -->
-    <section class="today-section">
-      <div class="today-card">
-        <div class="today-icon">◷</div>
-
-        <div class="today-text">
-          <h2>ساعت تهران</h2>
-          <p id="live-clock">در حال دریافت ساعت...</p>
-          <span id="live-date">در حال دریافت تاریخ...</span>
-        </div>
+    <!-- امروز -->
+    <section class="section today-section">
+      <div class="section-heading">
+        <span class="section-kicker">تقویم روز</span>
+        <h2>امروز چه روزی است؟</h2>
       </div>
 
       <div class="today-card">
-        <div class="today-icon">☀</div>
+        <div class="today-date">
+          <span id="today-weekday">---</span>
+          <h3 id="today-full-date">---</h3>
+        </div>
 
-        <div class="today-text">
-          <h2>روز جاری</h2>
-          <p id="today-weekday">---</p>
-          <span id="today-full-date">---</span>
+        <div class="today-event">
+          <span class="event-label">مناسبت امروز</span>
+          <h3 id="national-today">---</h3>
+          <p id="national-description">---</p>
+          <span id="national-status"></span>
         </div>
       </div>
     </section>
 
-    <!-- مناسبت امروز -->
-    <section class="national-section" id="national-today">
+    <!-- تقویم -->
+    <section class="section" id="calendar">
       <div class="section-heading">
-        <span class="section-symbol">✦</span>
-        <div>
-          <h2>امروز چه روزی است؟</h2>
-          <p>نگاهی به تاریخ و مناسبت‌های امروز</p>
-        </div>
-      </div>
-
-      <div class="national-card">
-        <div class="national-date-box">
-          <span class="national-small-label">تاریخ امروز</span>
-          <strong id="national-date">---</strong>
-        </div>
-
-        <div class="national-info">
-          <h3 id="national-status">در حال بررسی مناسبت امروز...</h3>
-          <p id="national-description">
-            تاریخ و مناسبت‌های امروز در این قسمت نمایش داده می‌شود.
-          </p>
-        </div>
-      </div>
-
-      <p class="calendar-note">
-        مناسبت‌های نمایش‌داده‌شده در این نسخه، گزیده‌ای از مناسبت‌های ثبت‌شده هستند
-        و لزوماً شامل تمام مناسبت‌های رسمی کشور نمی‌شوند.
-      </p>
-    </section>
-
-    <!-- تقویم شمسی -->
-    <section class="calendar-section" id="calendar-section">
-      <div class="section-heading">
-        <span class="section-symbol">▦</span>
-        <div>
-          <h2>تقویم شمسی</h2>
-          <p>روزها را انتخاب کن و تاریخ موردنظر را ببین</p>
-        </div>
+        <span class="section-kicker">تقویم شمسی</span>
+        <h2>تقویم ماه</h2>
       </div>
 
       <div class="calendar-card">
-
-        <div class="calendar-header">
-          <button
-            id="prev-month"
-            class="calendar-nav"
-            type="button"
-            aria-label="ماه قبل"
-          >
-            ❮
-          </button>
-
-          <h3 id="calendar-title">در حال بارگذاری تقویم...</h3>
-
-          <button
-            id="next-month"
-            class="calendar-nav"
-            type="button"
-            aria-label="ماه بعد"
-          >
-            ❯
-          </button>
+        <div class="calendar-top">
+          <button id="prev-month" aria-label="ماه قبل">❮</button>
+          <h3 id="calendar-title">---</h3>
+          <button id="next-month" aria-label="ماه بعد">❯</button>
         </div>
 
         <div class="calendar-weekdays">
-          <span>شنبه</span>
-          <span>یکشنبه</span>
-          <span>دوشنبه</span>
-          <span>سه‌شنبه</span>
-          <span>چهارشنبه</span>
-          <span>پنجشنبه</span>
-          <span>جمعه</span>
+          <span>ش</span><span>ی</span><span>د</span><span>س</span>
+          <span>چ</span><span>پ</span><span>ج</span>
         </div>
 
-        <div id="calendar-days" class="calendar-days">
-          <!-- روزهای تقویم توسط calendar.js ساخته می‌شوند -->
-        </div>
-
-        <div class="calendar-legend">
-          <span>
-            <i class="legend-today"></i>
-            امروز
-          </span>
-
-          <span>
-            <i class="legend-selected"></i>
-            روز انتخاب‌شده
-          </span>
-        </div>
-
+        <div id="calendar-days" class="calendar-days"></div>
         <div id="selected-date-info" class="selected-date-info">
-          برای مشاهده اطلاعات، یک روز را انتخاب کن.
+          یک روز را از تقویم انتخاب کنید.
         </div>
       </div>
     </section>
 
-    <!-- ذکر روزانه -->
-    <section class="daily-prayer-section" id="daily-prayer">
+    <!-- ذکر روز -->
+    <section class="section" id="prayer">
       <div class="section-heading">
-        <span class="section-symbol">❋</span>
-        <div>
-          <h2>ذکر روزانه</h2>
-          <p>لحظه‌ای آرامش و یاد خدا</p>
-        </div>
+        <span class="section-kicker">آرامش معنوی</span>
+        <h2>ذکر روز</h2>
       </div>
 
       <div class="prayer-card">
-        <div class="prayer-decoration">۞</div>
-
-        <div class="prayer-content">
-          <span class="prayer-label">ذکر امروز</span>
-
-          <h3 id="prayer-day">---</h3>
-
-          <p id="prayer-arabic" class="prayer-arabic">
-            ---
-          </p>
-
-          <p id="prayer-meaning" class="prayer-meaning">
-            ---
-          </p>
-        </div>
-
-        <div class="prayer-bottom-symbol">✦</div>
+        <div id="prayer-day">ذکر روز</div>
+        <div id="prayer-arabic" class="prayer-arabic">---</div>
+        <p id="prayer-meaning">---</p>
       </div>
     </section>
 
-    <!-- گالری عکس‌های پاییزی -->
-    <section class="gallery-section" id="gallery-section">
+    <!-- نگارخانه -->
+    <section class="section" id="gallery">
       <div class="section-heading">
-        <span class="section-symbol">▧</span>
-        <div>
-          <h2>گالری تصاویر</h2>
-          <p>لحظه‌های زیبا در قاب پاییز</p>
-        </div>
+        <span class="section-kicker">زیبایی‌های طبیعت</span>
+        <h2>نگارخانه پاییزی</h2>
+        <p>چهار قاب از رنگ‌ها و حال‌وهوای پاییز</p>
       </div>
 
-      <div class="gallery-grid">
-
-        <figure class="gallery-item">
-          <img
-            src="1.jpeg"
-            alt="تصویر پاییزی شماره یک"
-            loading="lazy"
-          >
-          <figcaption>زیبایی‌های پاییز</figcaption>
+      <div class="gallery">
+        <figure>
+          <img src="1.jpeg" alt="تصویر پاییزی شماره یک">
+          <figcaption>رنگ‌های پاییز</figcaption>
         </figure>
 
-        <figure class="gallery-item">
-          <img
-            src="2.jpeg"
-            alt="تصویر پاییزی شماره دو"
-            loading="lazy"
-          >
-          <figcaption>رنگ‌های طبیعت</figcaption>
+        <figure>
+          <img src="2.jpeg" alt="تصویر پاییزی شماره دو">
+          <figcaption>آرامش طبیعت</figcaption>
         </figure>
 
-        <figure class="gallery-item">
-          <img
-            src="3.jpeg"
-            alt="تصویر پاییزی شماره سه"
-            loading="lazy"
-          >
-          <figcaption>لحظه‌های آرام</figcaption>
+        <figure>
+          <img src="3.jpeg" alt="تصویر پاییزی شماره سه">
+          <figcaption>جاده برگ‌ها</figcaption>
         </figure>
 
-        <figure class="gallery-item">
-          <img
-            src="4.jpeg"
-            alt="تصویر پاییزی شماره چهار"
-            loading="lazy"
-          >
-          <figcaption>خاطرات پاییزی</figcaption>
+        <figure>
+          <img src="4.jpeg" alt="تصویر پاییزی شماره چهار">
+          <figcaption>طلوعی تازه</figcaption>
         </figure>
-
       </div>
     </section>
 
     <!-- ساخت کلیپ -->
-    <section class="video-section" id="video-section">
+    <section class="section" id="video-maker">
       <div class="section-heading">
-        <span class="section-symbol">▷</span>
-        <div>
-          <h2>ساخت کلیپ خاطره‌انگیز</h2>
-          <p>تصاویر را با موسیقی دلخواهت به یک کلیپ تبدیل کن</p>
-        </div>
+        <span class="section-kicker">خلاقیت و خاطره</span>
+        <h2>ساخت کلیپ پاییزی</h2>
+        <p>تصاویر را به کلیپی همراه با موسیقی دلخواه تبدیل کنید.</p>
       </div>
 
-      <div class="video-card">
-
-        <div class="video-intro">
-          <div class="video-icon">♫</div>
-
-          <div>
-            <h3>کلیپ‌ساز مدرسه ولایت</h3>
-            <p>
-              با انتخاب یک موسیقی از دستگاه خود و استفاده از تصاویر گالری،
-              یک کلیپ متحرک بساز.
-            </p>
-          </div>
+      <div class="video-maker-card">
+        <div class="upload-row">
+          <label for="music-file">انتخاب موسیقی از دستگاه</label>
+          <input
+            id="music-file"
+            type="file"
+            accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg"
+          >
+          <p id="music-name">هنوز موسیقی انتخاب نشده است.</p>
+          <audio id="music-preview" controls></audio>
         </div>
 
-        <div class="video-controls">
-
-          <label for="music-file" class="file-label">
-            <span>♫</span>
-            انتخاب موسیقی از گوشی یا رایانه
-          </label>
-
-          <input
-            type="file"
-            id="music-file"
-            accept="audio/*"
-          >
-
-          <p id="music-name" class="music-name">
-            هنوز موسیقی‌ای انتخاب نشده است.
-          </p>
-
-          <label for="video-duration" class="duration-label">
-            مدت زمان کلیپ
-          </label>
-
+        <div class="duration-row">
+          <label for="video-duration">مدت کلیپ</label>
           <select id="video-duration">
-            <option value="10">۱۰ ثانیه</option>
             <option value="15">۱۵ ثانیه</option>
             <option value="20">۲۰ ثانیه</option>
-            <option value="30">۳۰ ثانیه</option>
+            <option value="30" selected>۳۰ ثانیه</option>
+            <option value="45">۴۵ ثانیه</option>
+            <option value="60">۶۰ ثانیه</option>
           </select>
-
-          <button id="generate-video" class="generate-button" type="button">
-            <span>✦</span>
-            ساخت کلیپ
-          </button>
-
-          <p id="video-status" class="video-status" aria-live="polite">
-            برای شروع، یک موسیقی انتخاب کن.
-          </p>
-
         </div>
 
-        <div class="video-preview">
-          <h3>پیش‌نمایش کلیپ</h3>
-
-          <canvas
-            id="video-canvas"
-            width="1280"
-            height="720"
-          ></canvas>
-
-          <video
-            id="video-preview"
-            controls
-            playsinline
-            hidden
-          ></video>
-
-          <a
-            id="download-video"
-            class="download-button"
-            href="#"
-            download="velayat-autumn-video.webm"
-            hidden
-          >
-            دانلود کلیپ ساخته‌شده
+        <div class="video-actions">
+          <button id="generate-video" class="main-button">
+            ساخت کلیپ MP4
+          </button>
+          <a id="download-video" class="download-button hidden" download="velayat-autumn.mp4">
+            دانلود کلیپ MP4
           </a>
         </div>
 
-        <p class="video-note">
-          ساخت کلیپ در مرورگر انجام می‌شود. در برخی گوشی‌ها ممکن است
-          ضبط موسیقی یا خروجی ویدئو به محدودیت مرورگر وابسته باشد.
-        </p>
+        <div id="video-status" class="video-status">
+          برای شروع، یک فایل موسیقی انتخاب کنید.
+        </div>
 
+        <div class="video-preview-wrap">
+          <video id="video-preview" controls playsinline></video>
+        </div>
+
+        <canvas id="video-canvas" width="1280" height="720" hidden></canvas>
+
+        <div class="video-note">
+          <strong>توجه:</strong>
+          هنگام ساخت کلیپ، صفحه را نبندید. بسته به قدرت دستگاه و مدت آهنگ،
+          تبدیل MP4 ممکن است چند دقیقه زمان ببرد.
+        </div>
       </div>
     </section>
-
   </main>
 
-  <!-- پابرگ -->
-  <footer class="site-footer">
-    <div class="footer-symbol">✦</div>
-
-    <h2>مدرسه ولایت</h2>
-
-    <p>با دانش، اخلاق و امید آینده‌ای روشن می‌سازیم.</p>
-
-    <div class="footer-line"></div>
-
-    <span class="footer-copy">
-      © پایگاه فرهنگی و آموزشی مدرسه ولایت
-    </span>
+  <footer>
+    <div class="footer-logo">مدرسه ولایت</div>
+    <p>دانایی، اخلاق، امید و آینده‌ای روشن</p>
+    <span>© مدرسه ولایت</span>
   </footer>
-
-  <!-- فایل‌های جاوااسکریپت -->
-  <script src="script.js"></script>
-  <script src="calendar.js"></script>
-
-  <!-- پایان انیمیشن افتتاحیه -->
-  <script>
-    window.addEventListener("load", function () {
-      const intro = document.getElementById("intro-screen");
-
-      setTimeout(function () {
-        if (intro) {
-          intro.classList.add("intro-hidden");
-
-          setTimeout(function () {
-            intro.remove();
-          }, 500);
-        }
-      }, 1000);
-    });
-  </script>
 
 </body>
 </html>
