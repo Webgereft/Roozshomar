@@ -2,262 +2,690 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102b46">
-  <meta name="description" content="وب‌سایت مدرسه ولایت">
-  <title>مدرسه ولایت | پایگاه فرهنگی و آموزشی</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#142d4e">
+
+    <meta name="description" content="وب‌سایت رسمی مدرسه ولایت؛ تقویم شمسی، مناسبت‌های روز، ذکر روز و نگارخانه مدرسه">
+
+    <title>مدرسه ولایت | پایگاه فرهنگی و آموزشی</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f6f8;
+            color: #243447;
+            line-height: 1.9;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #142d4e;
+            color: #fff;
+            text-align: center;
+            animation: introFade 1.2s ease forwards;
+            animation-delay: 2s;
+        }
+
+        .intro-screen h1 {
+            color: #e4c36c;
+            font-size: 38px;
+        }
+
+        .intro-screen p {
+            font-size: 19px;
+        }
+
+        @keyframes introFade {
+            to {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+        }
+
+        .site-header {
+            background: #142d4e;
+            color: white;
+            padding: 22px 15px;
+            text-align: center;
+            border-bottom: 4px solid #d5b45c;
+        }
+
+        .site-header h1 {
+            margin: 0;
+            color: #e5c76d;
+            font-size: 30px;
+        }
+
+        .site-header p {
+            margin: 5px 0 0;
+        }
+
+        .main-nav {
+            background: #1d405b;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .main-nav a {
+            color: white;
+            font-weight: bold;
+        }
+
+        .hero {
+            padding: 65px 20px;
+            text-align: center;
+            color: white;
+            background: linear-gradient(135deg, #142d4e, #276749);
+        }
+
+        .hero h2 {
+            font-size: 30px;
+            color: #f2d47c;
+        }
+
+        .hero p {
+            max-width: 700px;
+            margin: auto;
+            font-size: 18px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .section-card {
+            background: white;
+            margin: 25px 0;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e1e5e9;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+        }
+
+        .section-title {
+            color: #173b59;
+            border-bottom: 2px solid #d5b45c;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .clock-box {
+            text-align: center;
+            background: #142d4e;
+            color: white;
+        }
+
+        #live-clock {
+            font-size: 45px;
+            color: #f2d47c;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        #live-date,
+        #today-full-date {
+            font-size: 19px;
+        }
+
+        .occasion-box {
+            text-align: center;
+            background: #f4f8f5;
+            border-right: 5px solid #276749;
+        }
+
+        #national-today {
+            color: #276749;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .calendar-header button {
+            background: #173b59;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            cursor: pointer;
+        }
+
+        #calendar-title {
+            color: #173b59;
+            font-size: 21px;
+        }
+
+        .calendar-weekdays,
+        #calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-weekdays {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #276749;
+        }
+
+        #calendar-days {
+            margin-top: 10px;
+        }
+
+        #calendar-days > * {
+            padding: 12px 3px;
+            background: #f0f3f5;
+            border-radius: 7px;
+            min-width: 0;
+        }
+
+        #calendar-days button {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        #calendar-days button:hover {
+            background: #dce9e0;
+        }
+
+        #selected-date-info {
+            margin-top: 20px;
+            color: #173b59;
+            text-align: center;
+        }
+
+        .prayer-box {
+            text-align: center;
+            background: #f4f8f5;
+        }
+
+        #prayer-arabic {
+            color: #276749;
+            font-size: 29px;
+            line-height: 2;
+            font-weight: bold;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .gallery-grid img {
+            display: block;
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .video-box {
+            position: relative;
+            z-index: 1;
+            background: white;
+            border: 2px solid #d5b45c;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .music-picker {
+            position: relative;
+            z-index: 5;
+            background: #f1f5f4;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .music-picker label {
+            display: block;
+            margin-bottom: 12px;
+            color: #173b59;
+            font-weight: bold;
+        }
+
+        #music-file {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: relative !important;
+            z-index: 10;
+            width: 100%;
+            min-height: 48px;
+            padding: 10px;
+            background: white;
+            color: #173b59;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #music-name {
+            overflow-wrap: anywhere;
+            color: #276749;
+        }
+
+        #video-duration {
+            width: 100%;
+            max-width: 250px;
+            padding: 12px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            background: white;
+            font-family: inherit;
+        }
+
+        #generate-video {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 25px auto;
+            padding: 15px;
+            background: #173b59;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #generate-video:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #video-status {
+            color: #173b59;
+            overflow-wrap: anywhere;
+        }
+
+        #video-preview {
+            display: block;
+            width: 100%;
+            max-width: 700px;
+            margin: 20px auto;
+            background: #111;
+            border-radius: 12px;
+        }
+
+        #download-video {
+            display: inline-block;
+            margin: 15px auto;
+            padding: 13px 25px;
+            background: #276749;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        #download-video[hidden] {
+            display: none !important;
+        }
+
+        .site-footer {
+            padding: 25px;
+            background: #142d4e;
+            color: white;
+            text-align: center;
+            border-top: 4px solid #d5b45c;
+        }
+
+        @media (max-width: 600px) {
+            .site-header h1 {
+                font-size: 24px;
+            }
+
+            .hero h2 {
+                font-size: 23px;
+            }
+
+            #live-clock {
+                font-size: 35px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-grid img {
+                height: 230px;
+            }
+
+            .section-card {
+                padding: 16px;
+            }
+
+            #calendar-days > * {
+                padding: 9px 1px;
+                font-size: 13px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <!-- صفحه افتتاحیه -->
-  <div id="intro-screen" class="intro-screen">
-    <div class="intro-content">
-      <div class="intro-symbol">✦</div>
-      <h1>مدرسه ولایت</h1>
-      <p>علم، ایمان، آینده‌ای روشن</p>
-    </div>
-  </div>
-
-  <!-- سربرگ -->
-  <header class="site-header">
-    <div class="header-content">
-      <div class="school-logo">و</div>
-      <div>
+    <!-- افتتاحیه سایت -->
+    <div class="intro-screen" id="intro-screen">
         <h1>مدرسه ولایت</h1>
-        <p>پایگاه فرهنگی، آموزشی و اطلاع‌رسانی</p>
-      </div>
+        <p>به پایگاه فرهنگی و آموزشی مدرسه ولایت خوش آمدید</p>
     </div>
-  </header>
 
-  <main>
+    <!-- سربرگ -->
+    <header class="site-header">
+        <h1>مدرسه ولایت</h1>
+        <p>پایگاه فرهنگی، آموزشی و پرورشی</p>
+    </header>
 
-    <!-- معرفی -->
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-label">به نام خداوند دانایی</span>
-        <h2>به وب‌سایت مدرسه ولایت خوش آمدید</h2>
-        <p>جایی برای آگاهی، یادگیری و خاطره‌های ماندگار</p>
-      </div>
-    </section>
+    <!-- منو -->
+    <nav class="main-nav">
+        <a href="#home">صفحه اصلی</a>
+        <a href="#today">امروز</a>
+        <a href="#calendar">تقویم</a>
+        <a href="#prayer">ذکر روز</a>
+        <a href="#gallery">نگارخانه</a>
+        <a href="#video-section">کلیپ روزشمار</a>
+    </nav>
 
-    <!-- ساعت و تاریخ -->
-    <section class="info-grid">
-
-      <div class="info-card today-card">
-        <span class="card-icon">🕒</span>
-        <h2>ساعت رسمی تهران</h2>
-
-        <div id="live-clock" class="live-clock">در حال بارگذاری...</div>
-        <div id="live-date" class="live-date">در حال دریافت تاریخ...</div>
-      </div>
-
-      <div class="info-card">
-        <span class="card-icon">📅</span>
-        <h2>امروز چه روزی است؟</h2>
-
-        <div id="today-weekday" class="today-weekday">---</div>
-        <div id="today-full-date">در حال دریافت تاریخ...</div>
-      </div>
-
-    </section>
-
-    <!-- مناسبت امروز -->
-    <section class="info-card national-card">
-      <span class="card-icon">🌟</span>
-      <h2>مناسبت امروز</h2>
-
-      <div id="national-today">در حال بررسی مناسبت‌ها...</div>
-      <div id="national-date"></div>
-      <div id="national-status"></div>
-      <p id="national-description"></p>
-    </section>
-
-    <!-- تقویم شمسی -->
-    <section class="calendar-section">
-
-      <div class="section-heading">
-        <span>🗓️</span>
-        <h2>تقویم شمسی</h2>
-        <p>تقویم روزهای سال</p>
-      </div>
-
-      <div class="calendar-box">
-
-        <div class="calendar-header">
-          <button
-            id="prev-month"
-            type="button"
-            aria-label="ماه قبل"
-          >❯</button>
-
-          <h3 id="calendar-title">در حال بارگذاری تقویم...</h3>
-
-          <button
-            id="next-month"
-            type="button"
-            aria-label="ماه بعد"
-          >❮</button>
-        </div>
-
-        <div class="calendar-weekdays">
-          <span>شنبه</span>
-          <span>یکشنبه</span>
-          <span>دوشنبه</span>
-          <span>سه‌شنبه</span>
-          <span>چهارشنبه</span>
-          <span>پنجشنبه</span>
-          <span>جمعه</span>
-        </div>
-
-        <div id="calendar-days" class="calendar-days">
-          <p>در حال بارگذاری تقویم...</p>
-        </div>
-
-        <div id="selected-date-info" class="selected-date-info">
-          برای دیدن اطلاعات روز، روی یکی از روزها بزنید.
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ذکر روز -->
-    <section class="prayer-card">
-
-      <div class="section-heading">
-        <span>📿</span>
-        <h2>ذکر روز</h2>
-      </div>
-
-      <div id="prayer-day">ذکر امروز</div>
-
-      <div id="prayer-arabic" class="prayer-arabic">
-        در حال بارگذاری...
-      </div>
-
-      <div id="prayer-meaning" class="prayer-meaning"></div>
-
-    </section>
-
-    <!-- نگارخانه -->
-    <section class="gallery-section">
-
-      <div class="section-heading">
-        <span>🍂</span>
-        <h2>نگارخانه پاییزی مدرسه</h2>
-        <p>لحظه‌هایی از زیبایی و خاطره</p>
-      </div>
-
-      <div class="gallery-grid">
-
-        <figure>
-          <img src="1.jpeg" alt="تصویر پاییزی شماره یک">
-        </figure>
-
-        <figure>
-          <img src="2.jpeg" alt="تصویر پاییزی شماره دو">
-        </figure>
-
-        <figure>
-          <img src="3.jpeg" alt="تصویر پاییزی شماره سه">
-        </figure>
-
-        <figure>
-          <img src="4.jpeg" alt="تصویر پاییزی شماره چهار">
-        </figure>
-
-      </div>
-    </section>
-
-    <!-- ساخت کلیپ -->
-    <section class="video-section">
-
-      <div class="section-heading">
-        <span>🎬</span>
-        <h2>ساخت کلیپ خاطره‌انگیز</h2>
-        <p>با عکس‌های مدرسه و موسیقی دلخواه</p>
-      </div>
-
-      <div class="video-box">
-
-        <label for="music-file">
-          انتخاب موسیقی از دستگاه:
-        </label>
-
-        <input
-          type="file"
-          id="music-file"
-          accept="audio/*"
-        >
-
-        <p id="music-name">
-          هنوز موسیقی انتخاب نشده است.
+    <!-- بخش اصلی -->
+    <section class="hero" id="home">
+        <h2>به مدرسه ولایت خوش آمدید</h2>
+        <p>
+            با تقویم روزانه، مناسبت‌های ملی و مذهبی،
+            ذکر روز و فعالیت‌های فرهنگی مدرسه همراه باشید.
         </p>
-
-        <label for="video-duration">
-          مدت نمایش هر عکس:
-        </label>
-
-        <select id="video-duration">
-          <option value="3">۳ ثانیه</option>
-          <option value="5" selected>۵ ثانیه</option>
-          <option value="7">۷ ثانیه</option>
-          <option value="10">۱۰ ثانیه</option>
-        </select>
-
-        <button id="generate-video" type="button">
-          ساخت کلیپ MP4
-        </button>
-
-        <p id="video-status">
-          برای ساخت کلیپ، موسیقی انتخاب کنید.
-        </p>
-
-        <video
-          id="video-preview"
-          controls
-          playsinline
-          style="display:none; width:100%; max-width:600px;"
-        ></video>
-
-        <a
-          id="download-video"
-          style="display:none;"
-          download="velayat-school.mp4"
-        >
-          دریافت کلیپ
-        </a>
-
-      </div>
     </section>
 
-  </main>
+    <main class="container">
 
-  <!-- پابرگ -->
-  <footer class="site-footer">
-    <h2>مدرسه ولایت</h2>
+        <!-- ساعت و تاریخ -->
+        <section class="section-card clock-box" id="today">
 
-    <p>
-      با آرزوی موفقیت و سربلندی برای دانش‌آموزان عزیز
-    </p>
+            <h2>ساعت و تاریخ امروز</h2>
 
-    <p>
-      تمامی حقوق متعلق به مدرسه ولایت است.
-    </p>
-  </footer>
+            <div id="live-clock">
+                --:--:--
+            </div>
 
-  <!-- کتابخانه ساخت ویدئو -->
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+            <p id="live-date">
+                در حال دریافت تاریخ...
+            </p>
 
-  <!-- فایل‌های اصلی سایت -->
-  <script src="script.js"></script>
-  <script src="calendar.js"></script>
-  <script src="daily-prayer.js"></script>
-  <script src="video.js"></script>
+            <h3 id="today-weekday">
+                روز هفته
+            </h3>
+
+            <p id="today-full-date">
+                تاریخ شمسی
+            </p>
+
+        </section>
+
+        <!-- مناسبت روز -->
+        <section class="section-card occasion-box">
+
+            <h2 class="section-title">
+                امروز چه روزی است؟
+            </h2>
+
+            <div id="national-today">
+                در حال بررسی مناسبت امروز...
+            </div>
+
+            <p id="national-date"></p>
+
+            <p id="national-status"></p>
+
+            <p id="national-description">
+                مناسبت‌های امروز را مشاهده کنید.
+            </p>
+
+        </section>
+
+        <!-- تقویم -->
+        <section class="section-card" id="calendar">
+
+            <h2 class="section-title">
+                تقویم شمسی
+            </h2>
+
+            <div class="calendar-header">
+
+                <button
+                    type="button"
+                    id="prev-month"
+                    aria-label="ماه قبل"
+                >
+                    ماه قبل
+                </button>
+
+                <h3 id="calendar-title">
+                    تقویم
+                </h3>
+
+                <button
+                    type="button"
+                    id="next-month"
+                    aria-label="ماه بعد"
+                >
+                    ماه بعد
+                </button>
+
+            </div>
+
+            <div class="calendar-weekdays">
+                <div>شنبه</div>
+                <div>یکشنبه</div>
+                <div>دوشنبه</div>
+                <div>سه‌شنبه</div>
+                <div>چهارشنبه</div>
+                <div>پنجشنبه</div>
+                <div>جمعه</div>
+            </div>
+
+            <div id="calendar-days">
+                در حال بارگذاری تقویم...
+            </div>
+
+            <div id="selected-date-info">
+                برای مشاهده اطلاعات، یک روز را انتخاب کنید.
+            </div>
+
+        </section>
+
+        <!-- ذکر روز -->
+        <section class="section-card prayer-box" id="prayer">
+
+            <h2 class="section-title">
+                ذکر روز
+            </h2>
+
+            <h3 id="prayer-day">
+                ذکر امروز
+            </h3>
+
+            <p id="prayer-arabic">
+                یا رب العالمین
+            </p>
+
+            <p id="prayer-meaning">
+                پروردگار جهانیان
+            </p>
+
+        </section>
+
+        <!-- نگارخانه -->
+        <section class="section-card" id="gallery">
+
+            <h2 class="section-title">
+                نگارخانه مدرسه ولایت
+            </h2>
+
+            <div class="gallery-grid">
+
+                <img
+                    src="1.jpeg"
+                    alt="تصویر اول نگارخانه مدرسه"
+                    loading="lazy"
+                >
+
+                <img
+                    src="2.jpeg"
+                    alt="تصویر دوم نگارخانه مدرسه"
+                    loading="lazy"
+                >
+
+                <img
+                    src="3.jpeg"
+                    alt="تصویر سوم نگارخانه مدرسه"
+                    loading="lazy"
+                >
+
+                <img
+                    src="4.jpeg"
+                    alt="تصویر چهارم نگارخانه مدرسه"
+                    loading="lazy"
+                >
+
+            </div>
+
+        </section>
+
+        <!-- ساخت کلیپ روزشمار -->
+        <section class="video-box" id="video-section">
+
+            <h2 class="section-title">
+                🎬 ساخت کلیپ روزشمار امروز
+            </h2>
+
+            <p>
+                تاریخ شمسی، مناسبت روز، ذکر روز و تصاویر مدرسه
+                را همراه با موسیقی دلخواه در قالب کلیپ بساز.
+            </p>
+
+            <div class="music-picker">
+
+                <label for="music-file">
+                    🎵 انتخاب موسیقی از گوشی یا کامپیوتر
+                </label>
+
+                <input
+                    type="file"
+                    id="music-file"
+                    accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg"
+                >
+
+                <p id="music-name">
+                    هنوز موسیقی انتخاب نشده است.
+                </p>
+
+            </div>
+
+            <div class="duration-picker">
+
+                <label for="video-duration">
+                    مدت زمان کلیپ:
+                </label>
+
+                <br><br>
+
+                <select id="video-duration">
+                    <option value="20">۲۰ ثانیه</option>
+                    <option value="30">۳۰ ثانیه</option>
+                    <option value="40">۴۰ ثانیه</option>
+                    <option value="60">۶۰ ثانیه</option>
+                </select>
+
+            </div>
+
+            <button
+                type="button"
+                id="generate-video"
+            >
+                🎥 ساخت کلیپ امروز
+            </button>
+
+            <p
+                id="video-status"
+                aria-live="polite"
+            >
+                ابتدا موسیقی را انتخاب کن.
+            </p>
+
+            <video
+                id="video-preview"
+                controls
+                playsinline
+                preload="metadata"
+            ></video>
+
+            <a
+                id="download-video"
+                hidden
+                download="velayat-daily.mp4"
+            >
+                ⬇ دریافت کلیپ روزشمار
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- پایین صفحه -->
+    <footer class="site-footer">
+        <p>مدرسه ولایت</p>
+        <p>پایگاه فرهنگی و آموزشی مدرسه</p>
+        <p>تمام حقوق این وب‌سایت محفوظ است.</p>
+    </footer>
+
+    <!-- کتابخانه‌های ساخت ویدئو -->
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+    <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+
+    <!-- فایل‌های جاوااسکریپت سایت -->
+    <script src="script.js"></script>
+    <script src="calendar.js"></script>
+    <script src="daily-prayer.js"></script>
+    <script src="video.js"></script>
 
 </body>
 </html>
