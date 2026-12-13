@@ -160,32 +160,15 @@ main {
 .next-event-title {
     color: var(--white);
     margin-bottom: 20px;
-    font-size: 18px;
+    font-size: 20px;
+    line-height: 2;
 }
 
-.countdown {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-}
-
-.countdown div {
+.national-status {
+    color: var(--green-light);
     text-align: center;
-    background: linear-gradient(145deg, #173746, #102531);
-    border: 1px solid rgba(88,197,160,.18);
-    border-radius: 16px;
-    padding: 22px 10px;
-}
-
-.countdown span {
-    display: block;
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--gold);
-}
-
-.countdown small {
-    color: var(--muted);
+    margin-top: 12px;
+    line-height: 2;
 }
 
 .calendar-header {
@@ -484,10 +467,6 @@ footer span {
     .card {
         padding: 20px;
         border-radius: 17px;
-    }
-
-    .countdown {
-        grid-template-columns: repeat(2, 1fr);
     }
 
     .calendar-weekdays,
