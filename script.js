@@ -1,34 +1,46 @@
 
 "use strict";
 
-const $ = id => document.getElementById(id);
-const TIME_ZONE = "Asia/Tehran";
-
-function persianDate(date = new Date(), options = {}) {
+// ابزارهای عمومی
+window.persianDate = function(date = new Date(), options = {}) {
     return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-        timeZone: TIME_ZONE,
+        timeZone: "Asia/Tehran",
         ...options
     }).format(date);
-}
+};
 
-function tehranWeekday(date = new Date()) {
-    return new Intl.DateTimeFormat("en-US", {
-        weekday: "short",
-        timeZone: TIME_ZONE
-    }).format(date);
-}
+window.persianParts = function(date = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+        timeZone: "Asia/Tehran",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+    }).formatToParts(date);
 
-// ساعت زنده
+    const result = {};
+
+    parts.forEach(part => {
+        if (part.type !== "literal") {
+            result[part.type] = Number(part.value);
+        }
+    });
+
+    return result;
+};
+
+const $ = id => document.getElementById(id);
+
+// ساعت زنده تهران
 function updateClock() {
     $("clock").textContent = new Intl.DateTimeFormat("fa-IR", {
-        timeZone: TIME_ZONE,
+        timeZone: "Asia/Tehran",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
         hour12: false
     }).format(new Date());
 
-    $("date").textContent = persianDate(new Date(), {
+    $("date").textContent = window.persianDate(new Date(), {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -79,7 +91,12 @@ const dailyPrayers = {
 };
 
 function showDailyPrayer() {
-    const prayer = dailyPrayers[tehranWeekday()];
+    const weekday = new Intl.DateTimeFormat("en-US", {
+        weekday: "short",
+        timeZone: "Asia/Tehran"
+    }).format(new Date());
+
+    const prayer = dailyPrayers[weekday];
 
     if (!prayer) return;
 
@@ -91,8 +108,9 @@ function showDailyPrayer() {
 showDailyPrayer();
 
 // مناسبت‌های نمونه
-// برای تقویم رسمی کامل، دیتاست معتبر مناسبت‌ها باید اضافه شود.
-const events = [
+// تاریخ‌ها میلادی هستند و در تقویم به شمسی تبدیل می‌شوند.
+// این فهرست نمونه است و تقویم کامل رسمی نیست.
+window.events = [
     {
         title: "نوروز",
         date: "2027-03-21",
@@ -114,14 +132,14 @@ const events = [
         description: "گرامیداشت هویت تاریخی خلیج فارس"
     },
     {
-        title: "روز جهانی محیط زیست",
-        date: "2027-06-05",
-        description: "توجه به حفاظت از محیط زیست"
-    },
-    {
         title: "روز جهانی کتاب",
         date: "2027-04-23",
         description: "گرامیداشت کتاب و فرهنگ مطالعه"
+    },
+    {
+        title: "روز جهانی محیط زیست",
+        date: "2027-06-05",
+        description: "توجه به حفاظت از محیط زیست"
     },
     {
         title: "روز جهانی معلم",
@@ -135,55 +153,21 @@ const events = [
     }
 ];
 
-// تاریخ مناسبت را به ساعت تهران تبدیل می‌کنیم
-function eventDate(dateString) {
+// تاریخ مناسبت
+window.eventDate = function(dateString) {
     return new Date(dateString + "T00:00:00+03:30");
-}
+};
 
-// نمایش تاریخ شمسی
-function eventPersianDate(dateString) {
-    return persianDate(eventDate(dateString), {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
-}
-
-// نمایش مناسبت‌ها
-function renderEvents() {
-    const container = $("events");
-    container.innerHTML = "";
-
-    events.forEach(event => {
-        const card = document.createElement("article");
-        card.className = "event";
-
-        const title = document.createElement("h3");
-        title.textContent = event.title;
-
-        const date = document.createElement("p");
-        date.textContent = "📅 " + eventPersianDate(event.date);
-
-        const description = document.createElement("p");
-        description.textContent = event.description;
-
-        card.append(title, date, description);
-        container.appendChild(card);
-    });
-}
-
-renderEvents();
-
-// مناسبت بعدی
+// پیدا کردن مناسبت بعدی
 function getNextEvent() {
-    const now = new Date();
+    const now = Date.now();
 
-    return events
+    return window.events
         .map(event => ({
             ...event,
-            timestamp: eventDate(event.date).getTime()
+            timestamp: window.eventDate(event.date).getTime()
         }))
-        .filter(event => event.timestamp > now.getTime())
+        .filter(event => event.timestamp > now)
         .sort((a, b) => a.timestamp - b.timestamp)[0] || null;
 }
 
@@ -200,10 +184,7 @@ function updateCountdown() {
     $("next-event-name").textContent =
         "مناسبت بعدی: " + next.title;
 
-    const difference = Math.max(
-        0,
-        next.timestamp - Date.now()
-    );
+    const difference = Math.max(0, next.timestamp - Date.now());
 
     const days = Math.floor(difference / 86400000);
     const hours = Math.floor(difference / 3600000) % 24;
@@ -219,184 +200,230 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// =====================================
-// ساخت کلیپ متحرک 10 ثانیه‌ای
-// خروجی WebM
-// =====================================
+// ===================================
+// ساخت کلیپ همراه موسیقی
+// ===================================
 
-$("generate-video").addEventListener("click", createVideo);
+const musicInput = $("music-file");
+const musicName = $("music-name");
+const videoButton = $("generate-video");
+const videoStatus = $("video-status");
 
-function createVideo() {
+let selectedMusic = null;
+
+musicInput.addEventListener("change", () => {
+    if (!musicInput.files.length) return;
+
+    selectedMusic = musicInput.files[0];
+
+    musicName.textContent = "🎵 آهنگ انتخاب‌شده: " + selectedMusic.name;
+    videoStatus.textContent = "آهنگ آماده ساخت کلیپ است.";
+});
+
+videoButton.addEventListener("click", createMusicVideo);
+
+async function createMusicVideo() {
     const canvas = $("video-canvas");
     const ctx = canvas.getContext("2d");
-    const button = $("generate-video");
-    const status = $("video-status");
 
-    if (!canvas.captureStream || !window.MediaRecorder) {
-        status.textContent =
-            "مرورگر شما امکان ساخت کلیپ را ندارد. از Chrome یا Edge استفاده کنید.";
+    if (!selectedMusic) {
+        videoStatus.textContent = "ابتدا یک آهنگ از گوشی انتخاب کن.";
         return;
     }
 
-    button.disabled = true;
-    status.textContent = "در حال ساخت کلیپ متحرک...";
-
-    const stream = canvas.captureStream(30);
-    let mimeType = "video/webm";
-
-    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
-        mimeType = "video/webm;codecs=vp9";
-    } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
-        mimeType = "video/webm;codecs=vp8";
+    if (!canvas.captureStream || !window.MediaRecorder) {
+        videoStatus.textContent =
+            "مرورگر شما از ساخت ویدیو پشتیبانی نمی‌کند.";
+        return;
     }
 
-    const recorder = new MediaRecorder(stream, { mimeType });
-    const chunks = [];
+    videoButton.disabled = true;
 
-    recorder.ondataavailable = event => {
-        if (event.data.size) chunks.push(event.data);
-    };
+    const duration = Number($("video-duration").value) || 10;
+    const musicURL = URL.createObjectURL(selectedMusic);
+    const audio = new Audio(musicURL);
 
-    recorder.onerror = () => {
-        status.textContent = "ساخت کلیپ با خطا مواجه شد.";
-        button.disabled = false;
-    };
+    audio.preload = "auto";
+    videoStatus.textContent = "در حال آماده‌سازی آهنگ و کلیپ...";
 
-    recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "velayat-school-calendar.webm";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        stream.getTracks().forEach(track => track.stop());
-
-        button.disabled = false;
-        status.textContent = "کلیپ ساخته شد و دانلود آن آغاز شد.";
-    };
-
-    const next = getNextEvent();
-    const eventTitle = next ? next.title : "تقویم مدرسه ولایت";
-    const dateText = persianDate(new Date(), {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
-
-    const width = canvas.width;
-    const height = canvas.height;
-    const start = performance.now();
-
-    // ذرات طلایی متحرک
-    const particles = Array.from({ length: 65 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 3 + 1,
-        speed: Math.random() * 1.8 + 0.3,
-        alpha: Math.random() * 0.6 + 0.2
-    }));
-
-    function draw(timestamp) {
-        const elapsed = timestamp - start;
-        const progress = Math.min(elapsed / 10000, 1);
-        const fade = Math.min(progress * 4, 1);
-
-        // پس‌زمینه
-        const bg = ctx.createLinearGradient(0, 0, width, height);
-        bg.addColorStop(0, "#06111b");
-        bg.addColorStop(0.5, "#163746");
-        bg.addColorStop(1, "#07131d");
-
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, width, height);
-
-        // نور متحرک
-        const glowX = width * (0.25 + progress * 0.5);
-        const glow = ctx.createRadialGradient(
-            glowX, 300, 10, glowX, 300, 500
-        );
-
-        glow.addColorStop(0, "rgba(46,139,112,0.35)");
-        glow.addColorStop(1, "rgba(46,139,112,0)");
-
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
-
-        // ذرات نور
-        particles.forEach(p => {
-            p.y -= p.speed;
-
-            if (p.y < 0) {
-                p.y = height;
-                p.x = Math.random() * width;
-            }
-
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(200,169,106,${p.alpha})`;
-            ctx.fill();
+    try {
+        await new Promise((resolve, reject) => {
+            audio.addEventListener("canplay", resolve, { once: true });
+            audio.addEventListener("error", reject, { once: true });
+            audio.load();
         });
 
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.textAlign = "center";
-        ctx.direction = "rtl";
+        const captureAudio =
+            audio.captureStream || audio.mozCaptureStream;
 
-        // قاب طلایی
-        ctx.strokeStyle = "rgba(200,169,106,0.65)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(90, 75, width - 180, height - 150);
-
-        // عنوان
-        ctx.fillStyle = "#c8a96a";
-        ctx.font = "36px Tahoma";
-        ctx.fillText("سامانه فرهنگی و تقویمی", width / 2, 180);
-
-        ctx.fillStyle = "#f1f5f2";
-        ctx.font = "bold 70px Tahoma";
-        ctx.fillText("مدرسه ولایت", width / 2, 290);
-
-        // مناسبت
-        ctx.fillStyle = "#58c5a0";
-        ctx.font = "bold 48px Tahoma";
-        ctx.fillText(eventTitle, width / 2, 400);
-
-        // تاریخ
-        ctx.fillStyle = "#c8a96a";
-        ctx.font = "32px Tahoma";
-        ctx.fillText(dateText, width / 2, 490);
-
-        ctx.fillStyle = "#dce7e2";
-        ctx.font = "30px Tahoma";
-        ctx.fillText(
-            "علم، ایمان، اخلاق و آینده‌ای روشن",
-            width / 2,
-            580
-        );
-
-        // خط نورانی
-        const lineWidth = 150 + progress * 600;
-
-        ctx.fillStyle = "#58c5a0";
-        ctx.fillRect(
-            width / 2 - lineWidth / 2,
-            630,
-            lineWidth,
-            3
-        );
-
-        ctx.restore();
-
-        if (elapsed < 10000) {
-            requestAnimationFrame(draw);
-        } else {
-            recorder.stop();
+        if (!captureAudio) {
+            throw new Error("Audio capture is not supported");
         }
-    }
 
-    recorder.start();
-    requestAnimationFrame(draw);
+        const audioStream = captureAudio.call(audio);
+        const videoStream = canvas.captureStream(30);
+
+        audioStream.getAudioTracks().forEach(track => {
+            videoStream.addTrack(track);
+        });
+
+        let mimeType = "video/webm";
+
+        if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")) {
+            mimeType = "video/webm;codecs=vp9,opus";
+        } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
+            mimeType = "video/webm;codecs=vp8,opus";
+        }
+
+        const recorder = new MediaRecorder(videoStream, { mimeType });
+        const chunks = [];
+
+        recorder.ondataavailable = event => {
+            if (event.data.size > 0) chunks.push(event.data);
+        };
+
+        recorder.onerror = () => {
+            videoStatus.textContent = "در ضبط کلیپ خطایی رخ داد.";
+            videoButton.disabled = false;
+        };
+
+        recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: "video/webm" });
+            const downloadURL = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = downloadURL;
+            link.download = "velayat-school-music-video.webm";
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(downloadURL), 60000);
+
+            audio.pause();
+            audio.src = "";
+            URL.revokeObjectURL(musicURL);
+
+            videoStream.getTracks().forEach(track => track.stop());
+            audioStream.getTracks().forEach(track => track.stop());
+
+            videoButton.disabled = false;
+            videoStatus.textContent = "کلیپ ساخته شد و دانلود آن آغاز شد.";
+        };
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const start = performance.now();
+
+        const particles = Array.from({ length: 70 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 4 + 1,
+            speed: Math.random() * 1.5 + .4
+        }));
+
+        function drawFrame(timestamp) {
+            const elapsed = timestamp - start;
+            const progress = Math.min(elapsed / (duration * 1000), 1);
+
+            const background = ctx.createLinearGradient(0, 0, width, height);
+            background.addColorStop(0, "#07131d");
+            background.addColorStop(.5, "#163746");
+            background.addColorStop(1, "#07131d");
+
+            ctx.fillStyle = background;
+            ctx.fillRect(0, 0, width, height);
+
+            const glowX = width * (.3 + progress * .4);
+
+            const glow = ctx.createRadialGradient(
+                glowX, height * .4, 20,
+                glowX, height * .4, 600
+            );
+
+            glow.addColorStop(0, "rgba(46,139,112,.35)");
+            glow.addColorStop(1, "rgba(46,139,112,0)");
+
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.y -= p.speed;
+
+                if (p.y < 0) {
+                    p.y = height;
+                    p.x = Math.random() * width;
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(200,169,106,.7)";
+                ctx.fill();
+            });
+
+            ctx.strokeStyle = "rgba(200,169,106,.7)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(90, 75, width - 180, height - 150);
+
+            ctx.textAlign = "center";
+            ctx.direction = "rtl";
+
+            ctx.fillStyle = "#c8a96a";
+            ctx.font = "36px Tahoma";
+            ctx.fillText("سامانه فرهنگی و تقویمی", width / 2, 180);
+
+            ctx.fillStyle = "#f1f5f2";
+            ctx.font = "bold 80px Tahoma";
+            ctx.fillText("مدرسه ولایت", width / 2, 300);
+
+            ctx.fillStyle = "#58c5a0";
+            ctx.font = "bold 44px Tahoma";
+
+            ctx.fillText(
+                window.persianDate(new Date(), {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                }),
+                width / 2,
+                410
+            );
+
+            ctx.fillStyle = "#c8a96a";
+            ctx.font = "30px Tahoma";
+            ctx.fillText("علم، ایمان، اخلاق و آینده‌ای روشن", width / 2, 520);
+
+            const lineWidth = 150 + progress * 600;
+
+            ctx.fillStyle = "#58c5a0";
+            ctx.fillRect(width / 2 - lineWidth / 2, 600, lineWidth, 4);
+
+            if (elapsed < duration * 1000) {
+                requestAnimationFrame(drawFrame);
+            }
+        }
+
+        recorder.start();
+
+        await audio.play();
+
+        requestAnimationFrame(drawFrame);
+
+        setTimeout(() => {
+            if (recorder.state === "recording") {
+                recorder.stop();
+            }
+        }, duration * 1000);
+
+        videoStatus.textContent =
+            "کلیپ همراه موسیقی در حال ساخته شدن است.";
+
+    } catch (error) {
+        console.error(error);
+
+        videoStatus.textContent =
+            "ساخت کلیپ ممکن نشد. مرورگر Chrome یا Edge را امتحان کن.";
+
+        videoButton.disabled = false;
+        audio.pause();
+        URL.revokeObjectURL(musicURL);
+    }
 }
