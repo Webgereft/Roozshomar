@@ -2,12 +2,95 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#07131d">
-    <meta name="description" content="تقویم شمسی و مناسبت‌های مدرسه ولایت">
-    <title>تقویم مدرسه ولایت</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07131d">
+<title>تقویم فرهنگی مدرسه ولایت</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* بخش کلیپ پاییزی */
+
+.video-box {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.music-upload {
+    display: block;
+    padding: 22px;
+    margin: 20px auto;
+    border: 2px dashed #c8a96a;
+    border-radius: 16px;
+    background: #102531;
+    color: #58c5a0;
+    cursor: pointer;
+}
+
+.music-upload small {
+    display: block;
+    margin-top: 10px;
+    color: #a4b7c1;
+}
+
+.video-select {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 15px auto;
+    padding: 12px;
+    background: #102531;
+    color: white;
+    border: 1px solid #c8a96a;
+    border-radius: 10px;
+    font-family: inherit;
+}
+
+.video-button {
+    padding: 15px 25px;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#58c5a0,#2e8b70);
+    color: #07131d;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    margin-top: 15px;
+}
+
+.video-button:disabled {
+    opacity: .5;
+}
+
+.video-status {
+    color: #c8a96a;
+    margin-top: 20px;
+    line-height: 2;
+}
+
+.autumn-preview {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.autumn-preview img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #c8a96a;
+}
+
+@media(max-width:500px) {
+    .autumn-preview img {
+        height: 100px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -16,142 +99,159 @@
     <div class="hero-symbol">۞</div>
     <p class="eyebrow">سامانه فرهنگی و تقویمی</p>
     <h1>مدرسه ولایت</h1>
-    <p class="hero-subtitle">تقویم روزانه، یاد خدا و آینده‌ای روشن</p>
+    <p class="hero-subtitle">علم، ایمان، اخلاق و آینده‌ای روشن</p>
     <div class="gold-line"></div>
 </header>
 
 <main>
 
-    <section class="card datetime">
-        <p class="section-label">امروز در تقویم</p>
-        <div id="clock">در حال بارگذاری ساعت...</div>
-        <p id="date">در حال بارگذاری تاریخ...</p>
-    </section>
+<!-- ساعت و تاریخ -->
 
-    <section class="card">
-        <div class="section-heading">
-            <span class="section-icon">◷</span>
-            <h2>امروز در تقویم ملی ایران</h2>
-        </div>
+<section class="card datetime">
+    <p class="section-label">امروز در تقویم</p>
+    <div id="clock">۰۰:۰۰:۰۰</div>
+    <p id="date">در حال دریافت تاریخ...</p>
+</section>
 
-        <h3 id="national-today">در حال دریافت اطلاعات امروز...</h3>
-        <p id="national-date"></p>
-        <p id="national-status"></p>
-    </section>
+<!-- مناسبت امروز -->
 
-    <section class="card calendar-section">
-        <div class="section-heading">
-            <span class="section-icon">▦</span>
-            <h2>تقویم شمسی</h2>
-        </div>
+<section class="card">
+    <div class="section-heading">
+        <span class="section-icon">◷</span>
+        <h2>امروز در تقویم ملی ایران</h2>
+    </div>
 
-        <div class="calendar-header">
-            <button id="prev-month" class="secondary-btn">ماه قبل</button>
-            <h3 id="calendar-title">تقویم شمسی</h3>
-            <button id="next-month" class="secondary-btn">ماه بعد</button>
-        </div>
+    <h3 id="national-today">در حال دریافت اطلاعات امروز...</h3>
+    <p id="national-date"></p>
+    <p id="national-status"></p>
+</section>
 
-        <div class="calendar-weekdays">
-            <div>شنبه</div>
-            <div>یکشنبه</div>
-            <div>دوشنبه</div>
-            <div>سه‌شنبه</div>
-            <div>چهارشنبه</div>
-            <div>پنجشنبه</div>
-            <div>جمعه</div>
-        </div>
+<!-- تقویم -->
 
-        <div id="calendar-days" class="calendar-days"></div>
+<section class="card calendar-section">
+    <div class="section-heading">
+        <span class="section-icon">▦</span>
+        <h2>تقویم شمسی</h2>
+    </div>
 
-        <div id="selected-date-info" class="selected-date-info">
-            برای مشاهده مناسبت، روی یک روز کلیک کنید.
-        </div>
-    </section>
+    <div class="calendar-header">
+        <button id="prev-month" class="secondary-btn">ماه قبل</button>
+        <h3 id="calendar-title">تقویم</h3>
+        <button id="next-month" class="secondary-btn">ماه بعد</button>
+    </div>
 
-    <section class="card daily-prayer">
-        <div class="section-heading">
-            <span class="section-icon">۞</span>
-            <h2>ذکر روزانه</h2>
-        </div>
+    <div class="calendar-weekdays">
+        <div>شنبه</div>
+        <div>یکشنبه</div>
+        <div>دوشنبه</div>
+        <div>سه‌شنبه</div>
+        <div>چهارشنبه</div>
+        <div>پنجشنبه</div>
+        <div>جمعه</div>
+    </div>
 
-        <p id="prayer-day" class="prayer-day">ذکر روز</p>
+    <div id="calendar-days" class="calendar-days"></div>
 
-        <div class="prayer-box">
-            <h3 id="prayer-arabic">یا الله</h3>
-            <p id="prayer-meaning">به یاد خدا دل‌ها آرام می‌گیرند.</p>
-        </div>
+    <div id="selected-date-info" class="selected-date-info">
+        برای مشاهده اطلاعات روز، روی آن کلیک کنید.
+    </div>
+</section>
 
-        <p class="prayer-note">
-            أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
-        </p>
+<!-- ذکر روز -->
 
-        <p class="prayer-translation">
-            آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد.
-        </p>
-    </section>
+<section class="card daily-prayer">
+    <div class="section-heading">
+        <span class="section-icon">۞</span>
+        <h2>ذکر روزانه</h2>
+    </div>
 
-    <section class="card school-card">
-        <div class="section-heading">
-            <span class="section-icon">✧</span>
-            <h2>علم، ایمان و اخلاق</h2>
-        </div>
+    <p id="prayer-day" class="prayer-day">ذکر روز</p>
 
-        <img
-            class="school-image"
-            src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80"
-            alt="فضای آموزشی و مطالعه"
-            loading="lazy"
-        >
+    <div class="prayer-box">
+        <h3 id="prayer-arabic">یا الله</h3>
+        <p id="prayer-meaning">به یاد خدا دل‌ها آرام می‌گیرند.</p>
+    </div>
+</section>
 
-        <p class="school-message">
-            دانش، چراغ راه آینده است.
-            <br>
-            با تلاش و اخلاق نیک، فردایی روشن می‌سازیم.
-        </p>
-    </section>
+<!-- تصاویر پاییزی -->
 
-    <section class="card video-section">
-        <div class="section-heading">
-            <span class="section-icon">▶</span>
-            <h2>ساخت کلیپ با موسیقی دلخواه</h2>
-        </div>
+<section class="card autumn-gallery">
+    <div class="section-heading">
+        <span class="section-icon">🍂</span>
+        <h2>تصاویر پاییزی مدرسه ولایت</h2>
+    </div>
 
-        <p class="video-description">
-            آهنگ خودت را از گوشی انتخاب کن تا کلیپ متحرک مدرسه ولایت
-            همراه موسیقی دلخواهت ساخته شود.
-        </p>
+    <div class="autumn-preview">
+        <img src="1.jpeg" alt="تصویر پاییزی یک">
+        <img src="2.jpeg" alt="تصویر پاییزی دو">
+        <img src="3.jpeg" alt="تصویر پاییزی سه">
+        <img src="4.jpeg" alt="تصویر پاییزی چهار">
+    </div>
+</section>
+
+<!-- ساخت کلیپ -->
+
+<section class="card video-section">
+
+    <div class="section-heading">
+        <span class="section-icon">▶</span>
+        <h2>ساخت کلیپ پاییزی با آهنگ دلخواه</h2>
+    </div>
+
+    <p class="video-description">
+        با انتخاب آهنگ خودت، چهار تصویر پاییزی مدرسه ولایت
+        به یک کلیپ متحرک زیبا تبدیل می‌شوند.
+    </p>
+
+    <div class="video-box">
 
         <label for="music-file" class="music-upload">
-            <span class="upload-icon">♫</span>
-            <span>انتخاب آهنگ از گوشی</span>
-            <small>فایل صوتی دلخواه را انتخاب کن</small>
+            <span style="font-size:35px">♫</span>
+            <strong>انتخاب آهنگ از گوشی</strong>
+            <small>برای انتخاب موسیقی کلیپ لمس کن</small>
         </label>
 
         <input type="file" id="music-file" accept="audio/*" hidden>
 
-        <p id="music-name" class="music-name">
+        <p id="music-name" class="video-status">
             هنوز آهنگی انتخاب نشده است
         </p>
 
-        <label for="video-duration" class="duration-label">
-            مدت کلیپ
-        </label>
+        <label for="video-duration">مدت کلیپ:</label>
 
-        <select id="video-duration" class="duration-select">
+        <select id="video-duration" class="video-select">
             <option value="10">۱۰ ثانیه</option>
             <option value="15">۱۵ ثانیه</option>
             <option value="20">۲۰ ثانیه</option>
             <option value="30">۳۰ ثانیه</option>
         </select>
 
-        <button id="generate-video" class="main-btn">
-            ✦ ساخت کلیپ با آهنگ من
+        <button id="generate-video" class="video-button">
+            ✦ ساخت کلیپ پاییزی
         </button>
 
         <p id="video-status" class="video-status"></p>
 
-        <canvas id="video-canvas" width="1280" height="720" hidden></canvas>
-    </section>
+        <video id="preview-video"
+               controls
+               playsinline
+               style="width:100%;margin-top:20px;border-radius:15px;display:none">
+        </video>
+
+        <a id="download-video"
+           style="display:none;color:#58c5a0;margin-top:20px"
+           download="velayat-autumn.webm">
+           دانلود کلیپ ساخته‌شده
+        </a>
+
+        <canvas id="video-canvas"
+                width="1280"
+                height="720"
+                hidden>
+        </canvas>
+
+    </div>
+</section>
 
 </main>
 
@@ -163,6 +263,307 @@
 
 <script src="script.js"></script>
 <script src="calendar.js"></script>
+
+<script>
+"use strict";
+
+const musicInput = document.getElementById("music-file");
+const musicName = document.getElementById("music-name");
+const videoButton = document.getElementById("generate-video");
+const videoStatus = document.getElementById("video-status");
+const canvas = document.getElementById("video-canvas");
+const preview = document.getElementById("preview-video");
+const downloadLink = document.getElementById("download-video");
+
+let selectedMusic = null;
+
+musicInput.addEventListener("change", () => {
+    if (!musicInput.files.length) return;
+
+    selectedMusic = musicInput.files[0];
+
+    musicName.textContent = "آهنگ انتخاب‌شده: " + selectedMusic.name;
+    videoStatus.textContent = "آهنگ آماده ساخت کلیپ است.";
+});
+
+videoButton.addEventListener("click", createAutumnVideo);
+
+async function createAutumnVideo() {
+
+    if (!selectedMusic) {
+        videoStatus.textContent = "ابتدا یک آهنگ انتخاب کن.";
+        return;
+    }
+
+    if (!window.MediaRecorder || !canvas.captureStream) {
+        videoStatus.textContent =
+            "مرورگر شما از ساخت کلیپ پشتیبانی نمی‌کند.";
+        return;
+    }
+
+    videoButton.disabled = true;
+    videoStatus.textContent = "در حال آماده‌سازی تصاویر...";
+
+    const ctx = canvas.getContext("2d");
+    const width = canvas.width;
+    const height = canvas.height;
+
+    const imageNames = ["1.jpeg","2.jpeg","3.jpeg","4.jpeg"];
+    const images = [];
+
+    try {
+
+        for (const name of imageNames) {
+            const img = new Image();
+
+            img.src = name;
+
+            await new Promise((resolve,reject) => {
+                img.onload = resolve;
+                img.onerror = () => reject(
+                    new Error("تصویر پیدا نشد: " + name)
+                );
+            });
+
+            images.push(img);
+        }
+
+        const musicURL = URL.createObjectURL(selectedMusic);
+        const audio = new Audio(musicURL);
+
+        await new Promise((resolve,reject) => {
+            audio.addEventListener("canplay",resolve,{once:true});
+            audio.addEventListener("error",reject,{once:true});
+            audio.load();
+        });
+
+        const audioCapture = audio.captureStream ||
+                            audio.mozCaptureStream;
+
+        if (!audioCapture) {
+            throw new Error("مرورگر از ضبط صدا پشتیبانی نمی‌کند.");
+        }
+
+        const audioStream = audioCapture.call(audio);
+        const videoStream = canvas.captureStream(30);
+
+        audioStream.getAudioTracks().forEach(track => {
+            videoStream.addTrack(track);
+        });
+
+        const mimeType =
+            MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+            ? "video/webm;codecs=vp9,opus"
+            : "video/webm";
+
+        const recorder = new MediaRecorder(videoStream,{
+            mimeType
+        });
+
+        const chunks = [];
+        const duration = Number(
+            document.getElementById("video-duration").value
+        );
+
+        const startTime = performance.now();
+
+        recorder.ondataavailable = event => {
+            if (event.data.size > 0) chunks.push(event.data);
+        };
+
+        recorder.onstop = () => {
+
+            const blob = new Blob(chunks,{
+                type:"video/webm"
+            });
+
+            const url = URL.createObjectURL(blob);
+
+            preview.src = url;
+            preview.style.display = "block";
+
+            downloadLink.href = url;
+            downloadLink.style.display = "inline-block";
+
+            videoStatus.textContent =
+                "کلیپ ساخته شد! می‌توانی آن را مشاهده یا دانلود کنی.";
+
+            videoButton.disabled = false;
+
+            audio.pause();
+
+            videoStream.getTracks().forEach(track => track.stop());
+            audioStream.getTracks().forEach(track => track.stop());
+
+            URL.revokeObjectURL(musicURL);
+        };
+
+        function drawImageCover(img,x,y,w,h) {
+
+            const scale = Math.max(w/img.width,h/img.height);
+
+            const sw = w/scale;
+            const sh = h/scale;
+
+            const sx = (img.width-sw)/2;
+            const sy = (img.height-sh)/2;
+
+            ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+        }
+
+        const particles = Array.from({length:60},() => ({
+            x:Math.random()*width,
+            y:Math.random()*height,
+            size:Math.random()*5+2,
+            speed:Math.random()*1.5+.5
+        }));
+
+        function drawFrame(timestamp) {
+
+            const elapsed = timestamp-startTime;
+            const progress = Math.min(elapsed/(duration*1000),1);
+
+            const imageIndex = Math.min(
+                Math.floor(progress*images.length),
+                images.length-1
+            );
+
+            const localProgress =
+                (progress*images.length)%1;
+
+            const img = images[imageIndex];
+
+            ctx.clearRect(0,0,width,height);
+
+            // تصویر اصلی
+            ctx.save();
+
+            const zoom = 1.03 + localProgress*.08;
+
+            ctx.translate(width/2,height/2);
+            ctx.scale(zoom,zoom);
+            ctx.translate(-width/2,-height/2);
+
+            drawImageCover(img,0,0,width,height);
+
+            ctx.restore();
+
+            // لایه تاریک برای خوانایی نوشته
+            const overlay = ctx.createLinearGradient(
+                0,0,0,height
+            );
+
+            overlay.addColorStop(0,"rgba(0,0,0,.25)");
+            overlay.addColorStop(.5,"rgba(0,0,0,.15)");
+            overlay.addColorStop(1,"rgba(0,0,0,.72)");
+
+            ctx.fillStyle = overlay;
+            ctx.fillRect(0,0,width,height);
+
+            // برگ‌های طلایی متحرک
+            particles.forEach(p => {
+
+                p.y += p.speed;
+
+                if (p.y > height) {
+                    p.y = 0;
+                    p.x = Math.random()*width;
+                }
+
+                ctx.fillStyle = "rgba(220,175,85,.75)";
+                ctx.beginPath();
+                ctx.ellipse(
+                    p.x,
+                    p.y,
+                    p.size*1.6,
+                    p.size,
+                    .7,
+                    0,
+                    Math.PI*2
+                );
+                ctx.fill();
+            });
+
+            // قاب طلایی
+            ctx.strokeStyle = "rgba(220,185,110,.9)";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(70,60,width-140,height-120);
+
+            // عنوان
+            ctx.textAlign = "center";
+            ctx.direction = "rtl";
+
+            ctx.fillStyle = "#e3c37e";
+            ctx.font = "42px Tahoma";
+            ctx.fillText(
+                "سامانه فرهنگی و تقویمی",
+                width/2,
+                190
+            );
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 86px Tahoma";
+            ctx.fillText(
+                "مدرسه ولایت",
+                width/2,
+                340
+            );
+
+            ctx.fillStyle = "#e3c37e";
+            ctx.font = "35px Tahoma";
+
+            ctx.fillText(
+                new Intl.DateTimeFormat("fa-IR-u-ca-persian",{
+                    timeZone:"Asia/Tehran",
+                    year:"numeric",
+                    month:"long",
+                    day:"numeric"
+                }).format(new Date()),
+                width/2,
+                440
+            );
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "30px Tahoma";
+
+            ctx.fillText(
+                "علم، ایمان، اخلاق و آینده‌ای روشن",
+                width/2,
+                550
+            );
+
+            if (elapsed < duration*1000) {
+                requestAnimationFrame(drawFrame);
+            }
+        }
+
+        recorder.start();
+
+        await audio.play();
+
+        requestAnimationFrame(drawFrame);
+
+        setTimeout(() => {
+            if (recorder.state === "recording") {
+                recorder.stop();
+            }
+        },duration*1000);
+
+        videoStatus.textContent =
+            "کلیپ در حال ساخته شدن است...";
+
+    } catch (error) {
+
+        console.error(error);
+
+        videoStatus.textContent =
+            "خطا: " + error.message +
+            " | نام و محل عکس‌ها را بررسی کن.";
+
+        videoButton.disabled = false;
+    }
+}
+</script>
 
 </body>
 </html>
