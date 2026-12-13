@@ -4,35 +4,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123b35">
+  <meta name="theme-color" content="#102b46">
   <meta name="description" content="وب‌سایت مدرسه ولایت">
-  <title>مدرسه ولایت</title>
+  <title>مدرسه ولایت | پایگاه فرهنگی و آموزشی</title>
 
   <link rel="stylesheet" href="style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <!-- افتتاحیه -->
+  <!-- صفحه افتتاحیه -->
   <div id="intro-screen" class="intro-screen">
     <div class="intro-content">
       <div class="intro-symbol">✦</div>
       <h1>مدرسه ولایت</h1>
-      <p>دانش، ایمان، آینده‌ای روشن</p>
+      <p>علم، ایمان، آینده‌ای روشن</p>
     </div>
   </div>
 
   <!-- سربرگ -->
   <header class="site-header">
     <div class="header-content">
-      <div class="school-logo">✦</div>
+      <div class="school-logo">و</div>
       <div>
         <h1>مدرسه ولایت</h1>
-        <p>پایگاه فرهنگی و آموزشی مدرسه</p>
+        <p>پایگاه فرهنگی، آموزشی و اطلاع‌رسانی</p>
       </div>
     </div>
   </header>
@@ -44,92 +40,128 @@
       <div class="hero-content">
         <span class="hero-label">به نام خداوند دانایی</span>
         <h2>به وب‌سایت مدرسه ولایت خوش آمدید</h2>
-        <p>جایی برای آموختن، اندیشیدن و ساختن آینده‌ای روشن</p>
+        <p>جایی برای آگاهی، یادگیری و خاطره‌های ماندگار</p>
       </div>
     </section>
 
     <!-- ساعت و تاریخ -->
     <section class="info-grid">
 
-      <div class="info-card">
-        <h2>ساعت تهران</h2>
+      <div class="info-card today-card">
+        <span class="card-icon">🕒</span>
+        <h2>ساعت رسمی تهران</h2>
         <div id="live-clock" class="live-clock">--:--:--</div>
-        <p>به وقت رسمی تهران</p>
+        <div id="live-date" class="live-date">در حال دریافت تاریخ...</div>
       </div>
 
       <div class="info-card">
-        <h2>تاریخ امروز</h2>
-        <div id="live-date" class="live-date">در حال بارگذاری...</div>
-        <p>تقویم هجری شمسی</p>
+        <span class="card-icon">📅</span>
+        <h2>امروز چه روزی است؟</h2>
+        <div id="today-weekday" class="today-weekday">---</div>
+        <div id="today-full-date">در حال دریافت تاریخ...</div>
       </div>
 
     </section>
 
     <!-- مناسبت روز -->
-    <section class="today-card">
-      <h2>امروز چه روزی است؟</h2>
-      <p id="today-weekday">در حال بارگذاری...</p>
-      <p id="today-full-date"></p>
-      <div id="national-today"></div>
+    <section class="info-card national-card">
+      <span class="card-icon">🌟</span>
+      <h2>مناسبت امروز</h2>
+      <div id="national-today">در حال بررسی مناسبت‌ها...</div>
       <div id="national-date"></div>
       <div id="national-status"></div>
-      <p id="national-description">
-        مناسبت‌های رسمی
-      </p>
+      <p id="national-description"></p>
     </section>
 
     <!-- تقویم -->
     <section class="calendar-section">
-      <h2>تقویم شمسی</h2>
+      <div class="section-heading">
+        <span>🗓️</span>
+        <h2>تقویم شمسی</h2>
+        <p>تقویم روزهای سال</p>
+      </div>
 
       <div class="calendar-box">
+
         <div class="calendar-header">
-          <button id="prev-month" type="button">ماه قبل</button>
-          <h3 id="calendar-title">تقویم</h3>
-          <button id="next-month" type="button">ماه بعد</button>
+          <button id="prev-month" type="button" aria-label="ماه قبل">❯</button>
+          <h3 id="calendar-title">در حال بارگذاری...</h3>
+          <button id="next-month" type="button" aria-label="ماه بعد">❮</button>
         </div>
 
-        <div id="calendar-days" class="calendar-days"></div>
+        <div class="calendar-weekdays">
+          <span>شنبه</span>
+          <span>یکشنبه</span>
+          <span>دوشنبه</span>
+          <span>سه‌شنبه</span>
+          <span>چهارشنبه</span>
+          <span>پنجشنبه</span>
+          <span>جمعه</span>
+        </div>
 
-        <p id="selected-date-info">
-          برای مشاهده تاریخ روی یک روز کلیک کنید.
-        </p>
+        <div id="calendar-days" class="calendar-days">
+          <p>در حال بارگذاری تقویم...</p>
+        </div>
+
+        <div id="selected-date-info" class="selected-date-info">
+          برای دیدن اطلاعات روز، روی یکی از روزها بزنید.
+        </div>
+
       </div>
     </section>
 
     <!-- ذکر روز -->
     <section class="prayer-card">
-      <h2>ذکر روز</h2>
-      <p id="prayer-day" class="prayer-day">در حال بارگذاری...</p>
-      <p id="prayer-arabic" class="prayer-arabic"></p>
-      <p id="prayer-meaning" class="prayer-meaning"></p>
+      <div class="section-heading">
+        <span>📿</span>
+        <h2>ذکر روز</h2>
+      </div>
+
+      <div id="prayer-day">ذکر امروز</div>
+      <div id="prayer-arabic" class="prayer-arabic">
+        در حال بارگذاری...
+      </div>
+      <div id="prayer-meaning" class="prayer-meaning"></div>
     </section>
 
     <!-- نگارخانه -->
     <section class="gallery-section">
-      <h2>نگارخانه پاییزی مدرسه</h2>
-      <p>لحظه‌هایی از زیبایی و خاطرات پاییزی</p>
+      <div class="section-heading">
+        <span>🍂</span>
+        <h2>نگارخانه پاییزی مدرسه</h2>
+        <p>لحظه‌هایی از زیبایی و خاطره</p>
+      </div>
 
       <div class="gallery-grid">
-        <img src="1.jpeg" alt="تصویر پاییزی اول">
-        <img src="2.jpeg" alt="تصویر پاییزی دوم">
-        <img src="3.jpeg" alt="تصویر پاییزی سوم">
-        <img src="4.jpeg" alt="تصویر پاییزی چهارم">
+        <figure>
+          <img src="1.jpeg" alt="تصویر پاییزی شماره یک">
+        </figure>
+
+        <figure>
+          <img src="2.jpeg" alt="تصویر پاییزی شماره دو">
+        </figure>
+
+        <figure>
+          <img src="3.jpeg" alt="تصویر پاییزی شماره سه">
+        </figure>
+
+        <figure>
+          <img src="4.jpeg" alt="تصویر پاییزی شماره چهار">
+        </figure>
       </div>
     </section>
 
     <!-- ساخت کلیپ -->
     <section class="video-section">
-      <h2>ساخت کلیپ مدرسه</h2>
-
-      <p>
-        با انتخاب موسیقی و استفاده از تصاویر نگارخانه،
-        کلیپ مدرسه خود را بسازید.
-      </p>
+      <div class="section-heading">
+        <span>🎬</span>
+        <h2>ساخت کلیپ خاطره‌انگیز</h2>
+        <p>با عکس‌های مدرسه و موسیقی دلخواه</p>
+      </div>
 
       <div class="video-box">
 
-        <label for="music-file">انتخاب موسیقی</label>
+        <label for="music-file">انتخاب موسیقی از دستگاه:</label>
         <input
           type="file"
           id="music-file"
@@ -138,8 +170,7 @@
 
         <p id="music-name">هنوز موسیقی انتخاب نشده است.</p>
 
-        <label for="video-duration">مدت نمایش هر عکس</label>
-
+        <label for="video-duration">مدت نمایش هر عکس (ثانیه):</label>
         <select id="video-duration">
           <option value="3">۳ ثانیه</option>
           <option value="5" selected>۵ ثانیه</option>
@@ -151,9 +182,7 @@
           ساخت کلیپ MP4
         </button>
 
-        <p id="video-status">
-          ابتدا موسیقی خود را انتخاب کنید.
-        </p>
+        <p id="video-status">برای ساخت کلیپ، موسیقی انتخاب کنید.</p>
 
         <video
           id="video-preview"
@@ -164,11 +193,10 @@
 
         <a
           id="download-video"
-          href="#"
-          download="velayat-school.mp4"
           style="display:none;"
+          download="velayat-school.mp4"
         >
-          دانلود کلیپ
+          دریافت کلیپ
         </a>
 
       </div>
@@ -176,18 +204,18 @@
 
   </main>
 
-  <!-- پاورقی -->
+  <!-- پابرگ -->
   <footer class="site-footer">
-    <p>مدرسه ولایت</p>
-    <p>با آرزوی موفقیت برای همه دانش‌آموزان</p>
-    <p>© تمامی حقوق محفوظ است.</p>
+    <h2>مدرسه ولایت</h2>
+    <p>با آرزوی موفقیت و سربلندی برای دانش‌آموزان عزیز</p>
+    <p>تمامی حقوق متعلق به مدرسه ولایت است.</p>
   </footer>
 
-  <!-- کتابخانه‌های ویدئو -->
+  <!-- کتابخانه‌های ساخت ویدئو -->
   <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
   <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 
-  <!-- اسکریپت‌های سایت -->
+  <!-- فایل‌های جاوااسکریپت سایت -->
   <script src="script.js"></script>
   <script src="daily-prayer.js"></script>
   <script src="video.js"></script>
