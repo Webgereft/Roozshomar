@@ -1,339 +1,50 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --navy: #102b3f;
-  --navy-light: #183e52;
-  --green: #176b58;
-  --gold: #d7ad59;
-  --cream: #f7f5ef;
-  --white: #ffffff;
-  --text: #263746;
-  --muted: #71808b;
-  --shadow: 0 12px 35px rgba(16, 43, 63, .09);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--cream);
-  color: var(--text);
-  font-family: "Vazirmatn", Tahoma, sans-serif;
-  line-height: 1.9;
-}
-
-button, input, select {
-  font: inherit;
-}
-
-#intro-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: white;
+.prayer-card {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 30px 20px;
   text-align: center;
-  background: linear-gradient(135deg, #102b3f, #176b58);
-  animation: introOut 1s ease 2.2s forwards;
+  direction: rtl;
+  color: #ffffff;
+  background: linear-gradient(135deg, #123b35, #176653);
+  border: 2px solid #d5b45b;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
-.intro-logo {
-  display: grid;
-  place-items: center;
-  width: 100px;
-  height: 100px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  color: var(--gold);
-  font-size: 32px;
-  font-weight: 800;
-  animation: logoIn 1s ease both;
+.prayer-card h2 {
+  color: #f3d37a;
+  font-size: 25px;
+  margin-bottom: 20px;
 }
 
-#intro-screen h1 {
-  margin-bottom: 0;
+.prayer-day {
+  font-size: 20px;
+  font-weight: bold;
+  color: #f3d37a;
+}
+
+.prayer-arabic {
+  font-family: serif;
   font-size: 30px;
+  line-height: 2;
+  margin: 20px 0;
+  color: #ffffff;
 }
 
-#intro-screen p {
-  color: #e6d6ad;
-}
-
-@keyframes logoIn {
-  from { opacity: 0; transform: scale(.5) rotate(-20deg); }
-  to { opacity: 1; transform: scale(1) rotate(0); }
-}
-
-@keyframes introOut {
-  to { opacity: 0; visibility: hidden; pointer-events: none; }
-}
-
-.hero {
-  min-height: 350px;
-  display: grid;
-  place-items: center;
-  padding: 45px 20px;
-  text-align: center;
-  color: white;
-  background:
-    radial-gradient(circle at 20% 20%, rgba(215,173,89,.2), transparent 30%),
-    linear-gradient(135deg, var(--navy), var(--green));
-}
-
-.hero-content {
-  max-width: 760px;
-}
-
-.eyebrow {
-  color: #e5c987;
-  letter-spacing: 1px;
-}
-
-.hero h1 {
-  margin: 10px 0;
-  font-size: clamp(36px, 7vw, 58px);
-}
-
-.hero p {
-  color: #e3e9e9;
-}
-
-.hero-clock {
-  margin-top: 20px;
-  color: var(--gold);
-  font-size: 36px;
-  font-weight: 800;
-  direction: ltr;
-}
-
-.container {
-  width: min(1050px, calc(100% - 30px));
-  margin: 35px auto;
-}
-
-.panel {
-  margin-bottom: 25px;
-  padding: 25px;
-  background: var(--white);
-  border: 1px solid #e8e7e0;
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-}
-
-.panel h2 {
-  margin-top: 0;
-  color: var(--navy);
-  font-size: 23px;
-}
-
-.today-panel {
-  text-align: center;
-}
-
-.today-panel h3 {
-  color: var(--green);
-}
-
-.national-box {
-  margin-top: 20px;
-  padding: 15px;
-  border-radius: 14px;
-  background: #f4f7f3;
-}
-
-.calendar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.calendar-header button,
-#generate-video {
-  padding: 10px 17px;
-  border: 0;
-  border-radius: 10px;
-  color: white;
-  background: var(--green);
-  cursor: pointer;
-}
-
-.calendar-header h3 {
-  color: var(--navy);
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 7px;
-  margin-top: 15px;
-}
-
-.calendar-cell {
-  display: grid;
-  place-items: center;
-  min-height: 42px;
-  border-radius: 9px;
-  background: #f3f5f2;
-}
-
-.calendar-cell.weekday {
-  color: var(--green);
-  font-weight: 700;
-  background: #e9f1ed;
-}
-
-.calendar-cell.day {
-  border: 1px solid transparent;
-  cursor: pointer;
-}
-
-.calendar-cell.day:hover,
-.calendar-cell.day.selected {
-  color: white;
-  background: var(--green);
-}
-
-.calendar-cell.today {
-  border-color: var(--gold);
-}
-
-.prayer-panel {
-  text-align: center;
-}
-
-.arabic {
-  color: var(--green);
-  font-family: Tahoma, sans-serif;
-  font-size: 36px;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.gallery img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 13px;
-  transition: transform .3s ease;
-}
-
-.gallery img:hover {
-  transform: scale(1.025);
-}
-
-.video-panel label {
-  display: block;
-  margin-top: 18px;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-.video-panel input,
-.video-panel select {
-  width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px solid #d8ded9;
-  border-radius: 10px;
-  background: white;
-}
-
-#generate-video {
-  width: 100%;
-  margin-top: 20px;
-  padding: 14px;
-  background: var(--navy);
-  font-weight: 700;
-}
-
-#generate-video:disabled {
-  opacity: .5;
-  cursor: wait;
-}
-
-#video-status {
-  padding: 12px;
-  border-radius: 10px;
-  background: #f2f5f2;
-  overflow-wrap: anywhere;
-}
-
-#video-preview {
-  display: block;
-  width: 100%;
-  margin-top: 18px;
-  border-radius: 12px;
-  background: #101820;
-}
-
-#download-video {
-  display: block;
-  margin-top: 15px;
-  padding: 13px;
-  border-radius: 10px;
-  text-align: center;
-  text-decoration: none;
-  color: white;
-  background: var(--green);
-}
-
-#download-video[hidden] {
-  display: none;
-}
-
-footer {
-  padding: 25px;
-  text-align: center;
-  color: white;
-  background: var(--navy);
-}
-
-footer p {
-  margin: 3px;
+.prayer-meaning {
+  font-size: 17px;
+  line-height: 2;
+  color: #f5f5f5;
 }
 
 @media (max-width: 600px) {
-  .panel {
-    padding: 18px;
+  .prayer-card {
+    margin: 20px 12px;
+    padding: 25px 12px;
   }
 
-  .calendar-header {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .calendar-header h3 {
-    width: 100%;
-    order: -1;
-    text-align: center;
-  }
-
-  .gallery {
-    gap: 9px;
-  }
-
-  .calendar-grid {
-    gap: 4px;
-  }
-
-  .calendar-cell {
-    min-height: 36px;
-    font-size: 13px;
+  .prayer-arabic {
+    font-size: 24px;
   }
 }
