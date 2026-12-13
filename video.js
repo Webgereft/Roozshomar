@@ -1,286 +1,282 @@
 
-(() => {
-  "use strict";
+"use strict";
 
-  const $ = (id) => document.getElementById(id);
+const musicInput = document.getElementById("music-file");
+const musicName = document.getElementById("music-name");
+const durationInput = document.getElementById("video-duration");
+const generateButton = document.getElementById("generate-video");
+const videoStatus = document.getElementById("video-status");
+const videoPreview = document.getElementById("video-preview");
+const downloadButton = document.getElementById("download-video");
 
-  const musicInput = $("music-file");
-  const musicName = $("music-name");
-  const durationInput = $("video-duration");
-  const generateButton = $("generate-video");
-  const statusBox = $("video-status");
-  const preview = $("video-preview");
-  const downloadButton = $("download-video");
+const imageFiles = [
+  "1.jpeg",
+  "2.jpeg",
+  "3.jpeg",
+  "4.jpeg"
+];
 
-  let ffmpeg = null;
-  let loaded = false;
-  let busy = false;
-  let videoURL = null;
+let selectedMusic = null;
+let ffmpeg = null;
+let videoUrl = null;
+let isLoading = false;
 
-  function status(message) {
-    statusBox.textContent = message;
+// نمایش موسیقی انتخاب شده
+musicInput.addEventListener("change", function () {
+  const file = musicInput.files[0];
+
+  if (!file) {
+    selectedMusic = null;
+    musicName.textContent = "هنوز موسیقی انتخاب نشده است.";
+    return;
   }
 
-  async function loadEngine() {
-    if (loaded) return;
-
-    if (!window.FFmpegWASM || !window.FFmpegUtil) {
-      throw new Error(
-        "کتابخانه FFmpeg بارگذاری نشده است. اتصال اینترنت را بررسی کن."
-      );
-    }
-
-    status("در حال بارگذاری موتور ساخت ویدئو...");
-
-    const { FFmpeg } = window.FFmpegWASM;
-    const { toBlobURL } = window.FFmpegUtil;
-
-    ffmpeg = new FFmpeg();
-
-    ffmpeg.on("log", ({ message }) => {
-      console.log("FFmpeg:", message);
-    });
-
-    ffmpeg.on("progress", ({ progress }) => {
-      if (Number.isFinite(progress)) {
-        status(
-          "در حال ساخت کلیپ: " +
-          Math.round(progress * 100) + "٪"
-        );
-      }
-    });
-
-    const coreBase =
-      "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
-
-    const coreURL = await toBlobURL(
-      `${coreBase}/ffmpeg-core.js`,
-      "text/javascript"
-    );
-
-    const wasmURL = await toBlobURL(
-      `${coreBase}/ffmpeg-core.wasm`,
-      "application/wasm"
-    );
-
-    const workerURL = await toBlobURL(
-      "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js",
-      "text/javascript"
-    );
-
-    await ffmpeg.load({
-      coreURL,
-      wasmURL,
-      classWorkerURL: workerURL
-    });
-
-    loaded = true;
+  if (!file.type.startsWith("audio/")) {
+    selectedMusic = null;
+    musicName.textContent = "لطفاً یک فایل صوتی معتبر انتخاب کنید.";
+    musicInput.value = "";
+    return;
   }
 
-  async function fetchLocalImage(name) {
-    const response = await fetch("./" + name);
+  selectedMusic = file;
+  musicName.textContent = "موسیقی انتخاب شده: " + file.name;
+});
 
-    if (!response.ok) {
-      throw new Error("تصویر " + name + " پیدا نشد.");
-    }
+// نمایش وضعیت
+function setVideoStatus(message) {
+  videoStatus.textContent = message;
+}
 
-    return new Uint8Array(await response.arrayBuffer());
+// دریافت فایل از اینترنت
+async function fetchFile(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("دریافت فایل ناموفق بود: " + url);
   }
 
-  function getExtension(file) {
-    const match = file.name.match(/\.([a-z0-9]+)$/i);
-    return match ? match[1].toLowerCase() : "mp3";
+  return await response.arrayBuffer();
+}
+
+// آماده‌سازی FFmpeg
+async function loadFFmpeg() {
+  if (ffmpeg) return;
+
+  if (!window.FFmpegWASM || !window.FFmpegUtil) {
+    throw new Error("کتابخانه ساخت ویدئو بارگذاری نشده است.");
   }
 
-  async function makeVideo() {
-    if (busy) return;
+  const { FFmpeg } = window.FFmpegWASM;
+  const { toBlobURL } = window.FFmpegUtil;
 
-    const music = musicInput.files?.[0];
+  ffmpeg = new FFmpeg();
 
-    if (!music) {
-      status("ابتدا یک فایل موسیقی انتخاب کن.");
-      return;
-    }
-
-    const duration = Number(durationInput.value);
-
-    if (!Number.isFinite(duration) || duration < 10 || duration > 60) {
-      status("مدت کلیپ باید بین ۱۰ تا ۶۰ ثانیه باشد.");
-      return;
-    }
-
-    busy = true;
-    generateButton.disabled = true;
-
-    try {
-      await loadEngine();
-
-      status("در حال خواندن تصاویر...");
-
-      const imageNames = [
-        "1.jpeg",
-        "2.jpeg",
-        "3.jpeg",
-        "4.jpeg"
-      ];
-
-      for (let i = 0; i < imageNames.length; i++) {
-        const imageData = await fetchLocalImage(imageNames[i]);
-
-        await ffmpeg.writeFile(
-          `photo${i + 1}.jpeg`,
-          imageData
-        );
-      }
-
-      const extension = getExtension(music);
-      const audioName = `music.${extension}`;
-
-      status("در حال آماده‌سازی موسیقی...");
-
-      await ffmpeg.writeFile(
-        audioName,
-        new Uint8Array(await music.arrayBuffer())
-      );
-
-      const fade = 0.7;
-      const segment = (duration + 3 * fade) / 4;
-
-      const args = [];
-
-      for (let i = 1; i <= 4; i++) {
-        args.push(
-          "-loop", "1",
-          "-framerate", "25",
-          "-t", segment.toFixed(3),
-          "-i", `photo${i}.jpeg`
-        );
-      }
-
-      args.push(
-        "-stream_loop", "-1",
-        "-i", audioName
-      );
-
-      const filters = [];
-
-      for (let i = 0; i < 4; i++) {
-        filters.push(
-          `[${i}:v]` +
-          "scale=1280:720:force_original_aspect_ratio=increase," +
-          "crop=1280:720," +
-          "setsar=1," +
-          "fps=25," +
-          "format=yuv420p," +
-          `trim=duration=${segment.toFixed(3)},` +
-          "setpts=PTS-STARTPTS" +
-          `[v${i}]`
-        );
-      }
-
-      let previous = "v0";
-
-      for (let i = 1; i < 4; i++) {
-        const next = `transition${i}`;
-        const offset = i * (segment - fade);
-
-        filters.push(
-          `[${previous}][v${i}]` +
-          `xfade=transition=fade:duration=${fade}:` +
-          `offset=${offset.toFixed(3)}` +
-          `[${next}]`
-        );
-
-        previous = next;
-      }
-
-      filters.push(
-        `[${previous}]` +
-        `trim=duration=${duration},` +
-        "setpts=PTS-STARTPTS[vout]"
-      );
-
-      filters.push(
-        "[4:a]" +
-        `atrim=duration=${duration},` +
-        "asetpts=PTS-STARTPTS," +
-        "afade=t=in:st=0:d=1.5," +
-        `afade=t=out:st=${Math.max(0, duration - 2)}:d=2,` +
-        "volume=0.85[aout]"
-      );
-
-      status("در حال ساخت ویدئو...");
-
-      await ffmpeg.exec([
-        ...args,
-        "-filter_complex",
-        filters.join(";"),
-        "-map", "[vout]",
-        "-map", "[aout]",
-        "-t", String(duration),
-        "-c:v", "libx264",
-        "-preset", "ultrafast",
-        "-crf", "23",
-        "-pix_fmt", "yuv420p",
-        "-r", "25",
-        "-c:a", "aac",
-        "-b:a", "192k",
-        "-movflags", "+faststart",
-        "-shortest",
-        "velayat.mp4"
-      ]);
-
-      status("در حال آماده‌سازی فایل نهایی...");
-
-      const result = await ffmpeg.readFile("velayat.mp4");
-
-      const blob = new Blob(
-        [result],
-        { type: "video/mp4" }
-      );
-
-      if (videoURL) {
-        URL.revokeObjectURL(videoURL);
-      }
-
-      videoURL = URL.createObjectURL(blob);
-
-      preview.src = videoURL;
-      preview.load();
-
-      downloadButton.href = videoURL;
-      downloadButton.download = "velayat-school.mp4";
-      downloadButton.hidden = false;
-
-      status("کلیپ MP4 ساخته شد.");
-
-    } catch (error) {
-      console.error(error);
-
-      status(
-        "خطا در ساخت کلیپ: " +
-        (error?.message || "خطای نامشخص")
-      );
-
-    } finally {
-      busy = false;
-      generateButton.disabled = false;
-    }
-  }
-
-  musicInput.addEventListener("change", () => {
-    const file = musicInput.files?.[0];
-
-    musicName.textContent = file
-      ? file.name
-      : "هنوز موسیقی انتخاب نشده است.";
-
-    if (file) {
-      status("موسیقی انتخاب شد. آماده ساخت کلیپ هستی.");
-    }
+  ffmpeg.on("log", ({ message }) => {
+    console.log("[FFmpeg]", message);
   });
 
-  generateButton.addEventListener("click", makeVideo);
+  ffmpeg.on("progress", ({ progress }) => {
+    const percent = Math.max(
+      0,
+      Math.min(100, Math.round(progress * 100))
+    );
 
-  downloadButton.hidden = true;
-})();
+    setVideoStatus("در حال ساخت کلیپ: " + percent + "٪");
+  });
+
+  setVideoStatus("در حال بارگذاری موتور ساخت ویدئو...");
+
+  const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+
+  const workerURL = await toBlobURL(
+    "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js",
+    "text/javascript"
+  );
+
+  const coreURL = await toBlobURL(
+    baseURL + "/ffmpeg-core.js",
+    "text/javascript"
+  );
+
+  const wasmURL = await toBlobURL(
+    baseURL + "/ffmpeg-core.wasm",
+    "application/wasm"
+  );
+
+  await ffmpeg.load({
+    classWorkerURL: workerURL,
+    coreURL,
+    wasmURL
+  });
+}
+
+// پاک کردن فایل‌های قبلی
+async function removeOldFiles() {
+  const files = [
+    "input.mp3",
+    "photo1.jpeg",
+    "photo2.jpeg",
+    "photo3.jpeg",
+    "photo4.jpeg",
+    "output.mp4"
+  ];
+
+  for (const file of files) {
+    try {
+      await ffmpeg.deleteFile(file);
+    } catch (error) {
+      // فایل ممکن است هنوز وجود نداشته باشد.
+    }
+  }
+}
+
+// خواندن عکس‌های سایت
+async function loadImages() {
+  const imageData = [];
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    setVideoStatus(
+      "در حال آماده‌سازی عکس " + (i + 1) + " از 4..."
+    );
+
+    const data = await fetchFile(imageFiles[i]);
+
+    imageData.push(new Uint8Array(data));
+  }
+
+  return imageData;
+}
+
+// ساخت کلیپ
+async function createVideo() {
+  if (isLoading) return;
+
+  if (!selectedMusic) {
+    setVideoStatus("ابتدا یک موسیقی انتخاب کنید.");
+    return;
+  }
+
+  isLoading = true;
+  generateButton.disabled = true;
+  generateButton.textContent = "در حال ساخت...";
+
+  try {
+    await loadFFmpeg();
+
+    await removeOldFiles();
+
+    // ذخیره موسیقی انتخاب شده
+    const audioData = new Uint8Array(
+      await selectedMusic.arrayBuffer()
+    );
+
+    await ffmpeg.writeFile("input.mp3", audioData);
+
+    // بارگذاری عکس‌ها
+    const images = await loadImages();
+
+    for (let i = 0; i < images.length; i++) {
+      await ffmpeg.writeFile(
+        "photo" + (i + 1) + ".jpeg",
+        images[i]
+      );
+    }
+
+    const duration = Number(durationInput.value) || 5;
+
+    const totalDuration = duration * 4;
+
+    setVideoStatus("در حال ساخت ویدئوی MP4...");
+
+    // ساخت ویدئو با چهار تصویر و موسیقی
+    const filter = [
+      "[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,setsar=1,format=yuv420p[v0]",
+      "[1:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,setsar=1,format=yuv420p[v1]",
+      "[2:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,setsar=1,format=yuv420p[v2]",
+      "[3:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,setsar=1,format=yuv420p[v3]"
+    ].join(";");
+
+    await ffmpeg.exec([
+      "-loop", "1",
+      "-t", String(duration),
+      "-i", "photo1.jpeg",
+
+      "-loop", "1",
+      "-t", String(duration),
+      "-i", "photo2.jpeg",
+
+      "-loop", "1",
+      "-t", String(duration),
+      "-i", "photo3.jpeg",
+
+      "-loop", "1",
+      "-t", String(duration),
+      "-i", "photo4.jpeg",
+
+      "-i", "input.mp3",
+
+      "-filter_complex",
+      filter +
+      ";[v0][v1][v2][v3]concat=n=4:v=1:a=0[v]",
+
+      "-map", "[v]",
+      "-map", "4:a:0",
+
+      "-t", String(totalDuration),
+      "-r", "25",
+
+      "-c:v", "libx264",
+      "-preset", "ultrafast",
+      "-pix_fmt", "yuv420p",
+
+      "-c:a", "aac",
+      "-b:a", "128k",
+      "-shortest",
+
+      "-movflags", "+faststart",
+      "output.mp4"
+    ]);
+
+    setVideoStatus("در حال آماده‌سازی فایل نهایی...");
+
+    const output = await ffmpeg.readFile("output.mp4");
+
+    const blob = new Blob(
+      [output.buffer],
+      { type: "video/mp4" }
+    );
+
+    if (videoUrl) {
+      URL.revokeObjectURL(videoUrl);
+    }
+
+    videoUrl = URL.createObjectURL(blob);
+
+    videoPreview.src = videoUrl;
+    videoPreview.style.display = "block";
+
+    downloadButton.href = videoUrl;
+    downloadButton.style.display = "inline-block";
+    downloadButton.download = "velayat-school.mp4";
+
+    setVideoStatus("کلیپ با موفقیت ساخته شد!");
+
+    videoPreview.load();
+
+  } catch (error) {
+    console.error("Video error:", error);
+
+    setVideoStatus(
+      "خطا در ساخت کلیپ: " +
+      (error.message || "خطای ناشناخته")
+    );
+
+  } finally {
+    isLoading = false;
+    generateButton.disabled = false;
+    generateButton.textContent = "ساخت کلیپ MP4";
+  }
+}
+
+// اتصال دکمه ساخت کلیپ
+generateButton.addEventListener("click", createVideo);
