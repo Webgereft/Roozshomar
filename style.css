@@ -1,0 +1,335 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #07131d;
+    --bg-light: #0c202c;
+    --card: rgba(18, 39, 51, 0.88);
+    --green: #2e8b70;
+    --green-light: #58c5a0;
+    --gold: #c8a96a;
+    --white: #f1f5f2;
+    --muted: #9eb1bb;
+    --border: rgba(200, 169, 106, 0.18);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    direction: rtl;
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at top, #153344 0%, transparent 55%),
+        linear-gradient(145deg, #07131d, #0b1c28 60%, #07131d);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* پس‌زمینه متحرک */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(46, 139, 112, 0.12), transparent 25%),
+        radial-gradient(circle at 85% 70%, rgba(200, 169, 106, 0.08), transparent 30%);
+    pointer-events: none;
+    z-index: -1;
+    animation: backgroundMove 12s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundMove {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.12);
+    }
+}
+
+/* هدر */
+
+header {
+    text-align: center;
+    padding: 55px 20px 35px;
+    position: relative;
+}
+
+header h1 {
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -1px;
+    text-shadow: 0 0 25px rgba(88, 197, 160, 0.2);
+    animation: fadeDown 1s ease;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 12px;
+    animation: fadeUp 1.2s ease;
+}
+
+header::after {
+    content: "";
+    display: block;
+    width: 90px;
+    height: 3px;
+    margin: 25px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 20px;
+}
+
+/* محتوای اصلی */
+
+main {
+    width: min(1100px, 92%);
+    margin: auto;
+    padding-bottom: 60px;
+}
+
+/* کارت‌ها */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+    margin-bottom: 25px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+    transition: transform 0.35s ease, border-color 0.35s ease;
+    animation: fadeUp 0.9s ease both;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(88, 197, 160, 0.45);
+}
+
+.card h2 {
+    color: var(--green-light);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* ساعت و تاریخ */
+
+.datetime {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+#clock {
+    font-size: clamp(35px, 7vw, 65px);
+    font-weight: 800;
+    direction: ltr;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(200, 169, 106, 0.2);
+}
+
+#date {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+/* شمارش معکوس */
+
+.countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.countdown div {
+    background: linear-gradient(145deg, #173746, #102531);
+    border: 1px solid rgba(88, 197, 160, 0.18);
+    border-radius: 16px;
+    padding: 22px 10px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.countdown div:hover {
+    background: #1b4550;
+    transform: scale(1.04);
+}
+
+.countdown span {
+    display: block;
+    color: var(--gold);
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.countdown small {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* مناسبت‌ها */
+
+#events {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.event {
+    background: linear-gradient(145deg, #142d3b, #0c202c);
+    padding: 23px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    transition: 0.3s ease;
+}
+
+.event:hover {
+    transform: translateY(-6px);
+    border-color: var(--green-light);
+    box-shadow: 0 12px 30px rgba(46, 139, 112, 0.12);
+}
+
+.event h3 {
+    color: var(--white);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.event p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 2;
+}
+
+/* دکمه‌ها */
+
+button {
+    font-family: inherit;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 15px 28px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #061712;
+    background: linear-gradient(135deg, var(--green-light), var(--green));
+    box-shadow: 0 8px 25px rgba(46, 139, 112, 0.2);
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(46, 139, 112, 0.35);
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* تصاویر مدرسه */
+
+.school-image {
+    width: 100%;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    filter: brightness(0.88);
+    transition: 0.4s;
+}
+
+.school-image:hover {
+    filter: brightness(1);
+    transform: scale(1.01);
+}
+
+/* پاورقی */
+
+footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+footer span {
+    color: var(--gold);
+}
+
+/* انیمیشن ورود */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* موبایل */
+
+@media (max-width: 600px) {
+    header {
+        padding-top: 35px;
+    }
+
+    .card {
+        padding: 20px;
+        border-radius: 17px;
+    }
+
+    .countdown {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #date {
+        font-size: 15px;
+    }
+
+    .card h2 {
+        font-size: 19px;
+    }
+}
+
+/* احترام به تنظیم کاهش حرکت */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
