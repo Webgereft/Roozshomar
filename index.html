@@ -4,10 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="وب‌سایت مدرسه ولایت">
   <title>مدرسه ولایت</title>
-
-  <meta name="description" content="وب‌سایت رسمی مدرسه ولایت">
 
   <link rel="stylesheet" href="style.css">
 
@@ -18,7 +17,7 @@
 
 <body>
 
-  <!-- صفحه افتتاحیه -->
+  <!-- افتتاحیه -->
   <div id="intro-screen" class="intro-screen">
     <div class="intro-content">
       <div class="intro-symbol">✦</div>
@@ -45,9 +44,7 @@
       <div class="hero-content">
         <span class="hero-label">به نام خداوند دانایی</span>
         <h2>به وب‌سایت مدرسه ولایت خوش آمدید</h2>
-        <p>
-          جایی برای آموختن، اندیشیدن و ساختن آینده‌ای روشن
-        </p>
+        <p>جایی برای آموختن، اندیشیدن و ساختن آینده‌ای روشن</p>
       </div>
     </section>
 
@@ -68,7 +65,7 @@
 
     </section>
 
-    <!-- امروز چه روزی است -->
+    <!-- مناسبت روز -->
     <section class="today-card">
       <h2>امروز چه روزی است؟</h2>
       <p id="today-weekday">در حال بارگذاری...</p>
@@ -77,7 +74,7 @@
       <div id="national-date"></div>
       <div id="national-status"></div>
       <p id="national-description">
-        مناسبت‌های رسمی هنوز به منبع تقویم متصل نشده‌اند.
+        مناسبت‌های رسمی
       </p>
     </section>
 
@@ -86,7 +83,6 @@
       <h2>تقویم شمسی</h2>
 
       <div class="calendar-box">
-
         <div class="calendar-header">
           <button id="prev-month" type="button">ماه قبل</button>
           <h3 id="calendar-title">تقویم</h3>
@@ -96,22 +92,16 @@
         <div id="calendar-days" class="calendar-days"></div>
 
         <p id="selected-date-info">
-          برای مشاهده تاریخ، روی یک روز کلیک کنید.
+          برای مشاهده تاریخ روی یک روز کلیک کنید.
         </p>
-
       </div>
     </section>
 
     <!-- ذکر روز -->
     <section class="prayer-card">
       <h2>ذکر روز</h2>
-
-      <p id="prayer-day" class="prayer-day">
-        در حال بارگذاری...
-      </p>
-
+      <p id="prayer-day" class="prayer-day">در حال بارگذاری...</p>
       <p id="prayer-arabic" class="prayer-arabic"></p>
-
       <p id="prayer-meaning" class="prayer-meaning"></p>
     </section>
 
@@ -121,10 +111,10 @@
       <p>لحظه‌هایی از زیبایی و خاطرات پاییزی</p>
 
       <div class="gallery-grid">
-        <img src="1.jpeg" alt="تصویر پاییزی شماره یک">
-        <img src="2.jpeg" alt="تصویر پاییزی شماره دو">
-        <img src="3.jpeg" alt="تصویر پاییزی شماره سه">
-        <img src="4.jpeg" alt="تصویر پاییزی شماره چهار">
+        <img src="1.jpeg" alt="تصویر پاییزی اول">
+        <img src="2.jpeg" alt="تصویر پاییزی دوم">
+        <img src="3.jpeg" alt="تصویر پاییزی سوم">
+        <img src="4.jpeg" alt="تصویر پاییزی چهارم">
       </div>
     </section>
 
@@ -133,14 +123,13 @@
       <h2>ساخت کلیپ مدرسه</h2>
 
       <p>
-        یک موسیقی از دستگاه خود انتخاب کنید و با تصاویر نگارخانه
-        کلیپ خاطره‌انگیز مدرسه را بسازید.
+        با انتخاب موسیقی و استفاده از تصاویر نگارخانه،
+        کلیپ مدرسه خود را بسازید.
       </p>
 
       <div class="video-box">
 
-        <label for="music-file">انتخاب موسیقی:</label>
-
+        <label for="music-file">انتخاب موسیقی</label>
         <input
           type="file"
           id="music-file"
@@ -149,7 +138,7 @@
 
         <p id="music-name">هنوز موسیقی انتخاب نشده است.</p>
 
-        <label for="video-duration">مدت نمایش هر عکس:</label>
+        <label for="video-duration">مدت نمایش هر عکس</label>
 
         <select id="video-duration">
           <option value="3">۳ ثانیه</option>
@@ -163,7 +152,7 @@
         </button>
 
         <p id="video-status">
-          برای شروع، یک فایل موسیقی انتخاب کنید.
+          ابتدا موسیقی خود را انتخاب کنید.
         </p>
 
         <video
@@ -176,7 +165,7 @@
         <a
           id="download-video"
           href="#"
-          download="velayat.mp4"
+          download="velayat-school.mp4"
           style="display:none;"
         >
           دانلود کلیپ
@@ -194,11 +183,11 @@
     <p>© تمامی حقوق محفوظ است.</p>
   </footer>
 
-  <!-- کتابخانه‌های ساخت ویدئو -->
+  <!-- کتابخانه‌های ویدئو -->
   <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
   <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 
-  <!-- فایل‌های جاوااسکریپت سایت -->
+  <!-- اسکریپت‌های سایت -->
   <script src="script.js"></script>
   <script src="daily-prayer.js"></script>
   <script src="video.js"></script>
